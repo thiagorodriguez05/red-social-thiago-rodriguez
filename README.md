@@ -1,85 +1,63 @@
 # Red Social
 
-Aplicación web de una red social desarrollada como proyecto académico para la materia **Programación IV**.
+Aplicación web de red social desarrollada como proyecto académico para la materia **Programación IV**.
 
-El sistema permite a los usuarios registrarse, iniciar sesión, publicar contenido, interactuar con otras publicaciones y administrar sus perfiles. También cuenta con funcionalidades administrativas y un panel de estadísticas.
+Permite registrarse, iniciar sesión, publicar contenido con imagen opcional, comentar, dar me gusta y administrar usuarios. También incluye un panel de administración con estadísticas.
 
-## Tecnologías utilizadas
+## Tecnologías
 
 ### Frontend
-- Angular
-- TypeScript
-- HTML
-- SCSS
-- Chart.js
+- Angular (componentes standalone y signals)
+- TypeScript, HTML y SCSS
+- Chart.js para los gráficos de estadísticas
 
 ### Backend
-- NestJS
-- Node.js
-- TypeScript
-- MongoDB Atlas
-- Mongoose
-- JWT (JSON Web Tokens)
+- NestJS sobre Node.js, con TypeScript
+- MongoDB (local o MongoDB Atlas) con Mongoose
+- JWT para autenticación y bcrypt para las contraseñas
+- class-validator para validar los datos y Multer para las imágenes
 
 ## Estructura del proyecto
 
 ```text
 red-social/
-│
-├── red-social-back/       # Backend - NestJS
-│   ├── src/
-│   ├── test/
-│   ├── package.json
-│   └── ...
-│
-├── red-social-front/      # Frontend - Angular
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── ...
-│
+├── red-social-back/    # Backend (NestJS)
+├── red-social-front/   # Frontend (Angular)
 └── README.md
 ```
 
 ## Funcionalidades
 
 ### Usuarios y autenticación
-- Registro de usuarios.
-- Inicio de sesión mediante JWT.
-- Validación de credenciales.
-- Protección de rutas privadas.
-- Roles de usuario y administrador.
-- Edición del perfil personal.
+- Registro de usuarios, con foto de perfil opcional.
+- Inicio de sesión con nombre de usuario o correo. La sesión dura 15 minutos.
+- Aviso antes de que expire la sesión y cierre automático al vencer.
+- Cambio de nombre de usuario desde el perfil.
+- Rutas privadas protegidas por guards.
+- Roles `usuario` y `administrador`.
+- Administración de usuarios (solo administradores): listar, crear, deshabilitar y habilitar. Un usuario deshabilitado no puede iniciar sesión.
 
-### Publicaciones e interacciones
-- Creación de publicaciones con título, contenido e imagen opcional.
-- Visualización de publicaciones.
-- Edición y eliminación de publicaciones según los permisos.
-- Eliminación lógica de publicaciones por parte del administrador.
-- Sistema de comentarios.
-- Sistema de Me gusta.
-- Carga progresiva de publicaciones mediante scroll infinito.
+### Publicaciones
+- Creación de publicaciones con título, descripción e imagen opcional.
+- Listado paginado, con orden por fecha o por me gusta.
+- Me gusta y quitar me gusta.
+- Baja lógica: la publicación puede darla de baja su autor o un administrador.
+- Últimas publicaciones de cada usuario en su perfil.
 
-### Perfiles
-- Visualización del perfil propio.
-- Perfiles públicos de otros usuarios.
-- Visualización de las últimas tres publicaciones de cada perfil.
-- Registro de visitas a perfiles.
+### Comentarios
+- Creación de comentarios.
+- Carga de a 5 comentarios con el botón "Ver más".
+- Eliminación de comentarios por su autor o por un administrador.
 
-### Administración y estadísticas
-- Panel de administración.
-- Gestión de usuarios.
-- Visualización de estadísticas de publicaciones y comentarios.
-- Cantidad de inicios de sesión por usuario.
-- Cantidad de visitas recibidas por perfil.
-- Estadísticas de Me gusta por día.
+### Estadísticas (solo administradores)
+- Publicaciones por usuario en un rango de fechas.
+- Comentarios en un rango de fechas.
+- Comentarios por publicación en un rango de fechas.
 
 ## Requisitos previos
 
-Para ejecutar el proyecto necesitás:
-
-- Node.js y npm.
-- MongoDB Atlas o una instancia de MongoDB.
+- Node.js (versión LTS) y npm.
+- MongoDB local o una cuenta de MongoDB Atlas.
 - Git.
 - Un navegador web moderno.
 
@@ -94,19 +72,20 @@ cd red-social-thiago-rodriguez
 
 ### 1. Backend
 
-Ingresar a la carpeta del backend:
-
 ```bash
 cd red-social-back
-```
-
-Instalar dependencias:
-
-```bash
 npm install
 ```
 
-Crear un archivo `.env` con las variables de entorno necesarias para la conexión a MongoDB Atlas y la configuración de JWT.
+Crear un archivo `.env` dentro de `red-social-back/` con estas variables:
+
+```env
+MONGO_URI=mongodb://localhost:27017/red-social
+JWT_SECRET=una_clave_larga_y_aleatoria
+JWT_EXPIRES=15m
+```
+
+Si usás MongoDB Atlas, reemplazá `MONGO_URI` por la cadena de conexión de tu cluster.
 
 Iniciar el servidor en modo desarrollo:
 
@@ -114,44 +93,38 @@ Iniciar el servidor en modo desarrollo:
 npm run start:dev
 ```
 
+El backend queda disponible en `http://localhost:3000`.
+
 ### 2. Frontend
 
-Abrir otra terminal y acceder a la carpeta del frontend:
+En otra terminal:
 
 ```bash
 cd red-social-front
-```
-
-Instalar dependencias:
-
-```bash
 npm install
-```
-
-Iniciar Angular:
-
-```bash
 npx ng serve
 ```
 
-Luego acceder desde el navegador a:
+Acceder desde el navegador a `http://localhost:4200`.
 
-```text
-http://localhost:4200
-```
+## Crear un administrador
 
-El backend se ejecuta localmente en el puerto configurado en su aplicación (actualmente 3000).
+El registro público siempre crea usuarios con perfil `usuario`. Para obtener un administrador:
+
+1. Registrate desde la aplicación.
+2. En la base de datos, en la colección `users`, cambiá el campo `perfil` de ese usuario a `administrador`. No modifiques el campo `password`.
+3. Cerrá sesión e iniciá sesión de nuevo, porque el perfil se toma al momento del login.
 
 ## Seguridad
 
 - Las credenciales y claves privadas se configuran mediante variables de entorno.
 - Los archivos `.env` no deben subirse al repositorio.
-- Las rutas protegidas utilizan autenticación y autorización mediante JWT.
+- Las rutas protegidas usan autenticación y autorización mediante JWT.
 
 ## Repositorio
 
-GitHub: https://github.com/thiagorodriguez05/red-social-thiago-rodriguez
+https://github.com/thiagorodriguez05/red-social-thiago-rodriguez
 
 ---
 
-**Proyecto académico — Programación IV**
+**Proyecto académico, Programación IV**
