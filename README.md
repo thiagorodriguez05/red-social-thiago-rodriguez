@@ -42,12 +42,6 @@ red-social/
 - Comentarios con carga de a 5 y botón "Ver más". Eliminación por el autor o por un administrador.
 - Backend de administración de usuarios: listar, crear, deshabilitar y habilitar. Un usuario deshabilitado no puede iniciar sesión.
 
-### Pendiente
-- Pantallas de administración de usuarios en el front (`dashboard/usuarios`).
-- Estadísticas con gráficos (`dashboard/estadísticas`), tanto en el back como en el front.
-- PWA.
-- Tres pipes propias y tres directivas propias.
-
 ## Requisitos previos
 
 - Node.js (versión LTS) y npm.
