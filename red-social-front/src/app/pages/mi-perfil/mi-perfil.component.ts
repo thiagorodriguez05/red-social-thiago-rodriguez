@@ -8,7 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { Publicacion, PublicacionesService } from '../../services/publicaciones.service';
 import { NavbarComponent } from '../../shared/navbar/navbar.component';
 import { PublicacionComponent } from '../../shared/publicacion/publicacion.component';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-mi-perfil',

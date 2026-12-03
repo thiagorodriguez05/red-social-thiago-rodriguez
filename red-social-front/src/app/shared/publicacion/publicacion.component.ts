@@ -23,7 +23,7 @@ import {
 import { ModalComponent } from '../modal/modal.component';
 import { ComentariosComponent } from '../comentarios/comentarios.component';
 
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-publicacion',
