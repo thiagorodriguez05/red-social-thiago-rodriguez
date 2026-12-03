@@ -1,11 +1,14 @@
+
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+
 import { AuthService } from '../../services/auth.service';
 import { Publicacion, PublicacionesService } from '../../services/publicaciones.service';
 import { NavbarComponent } from '../../shared/navbar/navbar.component';
 import { PublicacionComponent } from '../../shared/publicacion/publicacion.component';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-mi-perfil',
@@ -21,7 +24,7 @@ export class MiPerfilComponent implements OnInit {
 
   fotoUrl = computed(() => {
     const img = this.auth.usuario()?.imagenPerfil;
-    return img ? `http://localhost:3000${img}` : null;
+    return img ? `${environment.apiUrl}${img}` : null;
   });
 
   ultimas = signal<Publicacion[]>([]);
@@ -32,7 +35,9 @@ export class MiPerfilComponent implements OnInit {
   errorNombre = signal<string | null>(null);
 
   // Misma regla que el DTO del back: 3 a 20 letras, números, _ o .
-  nombreValido = computed(() => /^[a-zA-Z0-9_.]{3,20}$/.test(this.nuevoNombre().trim()));
+  nombreValido = computed(() =>
+    /^[a-zA-Z0-9_.]{3,20}$/.test(this.nuevoNombre().trim())
+  );
 
   ngOnInit(): void {
     const id = this.usuario()?._id;
@@ -81,7 +86,9 @@ export class MiPerfilComponent implements OnInit {
           401: 'Tu sesión venció. Volvé a iniciar sesión.',
           409: 'Ese nombre de usuario ya está en uso.',
         };
-        this.errorNombre.set(mensajes[err.status] ?? 'Error del servidor. Revisá la terminal del back.');
+        this.errorNombre.set(
+          mensajes[err.status] ?? 'Error del servidor. Revisá la terminal del back.'
+        );
       },
     });
   }

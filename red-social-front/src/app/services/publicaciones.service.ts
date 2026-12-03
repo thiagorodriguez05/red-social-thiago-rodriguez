@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../environments/environment';
 
 export interface Publicacion {
   _id: string;
@@ -71,7 +72,7 @@ export interface MeGustaPorDia {
 
 export type OrdenPublicaciones = 'fecha' | 'likes';
 
-const API_URL = 'http://localhost:3000';
+const API_URL = environment.apiUrl;
 
 @Injectable({ providedIn: 'root' })
 export class PublicacionesService {

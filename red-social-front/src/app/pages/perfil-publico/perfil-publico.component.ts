@@ -22,7 +22,7 @@ import {
   Publicacion,
 } from '../../services/publicaciones.service';
 
-const API_URL = 'http://localhost:3000';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-perfil-publico',
@@ -49,7 +49,7 @@ export class PerfilPublicoComponent implements OnInit {
   readonly imagenPerfil = computed(() => {
     const imagen = this.usuario()?.imagenPerfil;
 
-    return imagen ? `${API_URL}${imagen}` : null;
+    return imagen ? `${environment.apiUrl}${imagen}` : null;
   });
 
   ngOnInit(): void {

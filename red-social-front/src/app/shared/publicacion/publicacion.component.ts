@@ -1,3 +1,4 @@
+
 import {
   Component,
   computed,
@@ -13,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { TruncarTextoPipe } from '../pipes/truncar-texto-pipe';
 import { TiempoRelativoPipe } from '../pipes/tiempo-relativo-pipe';
 import { AuthService } from '../../services/auth.service';
+
 import {
   Publicacion,
   PublicacionesService,
@@ -21,7 +23,7 @@ import {
 import { ModalComponent } from '../modal/modal.component';
 import { ComentariosComponent } from '../comentarios/comentarios.component';
 
-const API_URL = 'http://localhost:3000';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-publicacion',
@@ -40,6 +42,8 @@ export class PublicacionComponent {
   private auth = inject(AuthService);
   private servicio = inject(PublicacionesService);
 
+  readonly apiUrl = environment.apiUrl;
+
   publicacion = input.required<Publicacion>();
   eliminada = output<string>();
 
@@ -51,7 +55,7 @@ export class PublicacionComponent {
 
   imagenUrl = computed(() => {
     const img = this.publicacion().imagen;
-    return img ? `${API_URL}${img}` : null;
+    return img ? `${environment.apiUrl}${img}` : null;
   });
 
   puedeEliminar = computed(() => {

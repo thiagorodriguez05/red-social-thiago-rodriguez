@@ -1,3 +1,4 @@
+
 <header class="barra">
   <a routerLink="/publicaciones" class="marca">Red Social</a>
 
@@ -9,7 +10,10 @@
   <div class="usuario">
     @if (auth.usuario(); as u) {
       @if (u.imagenPerfil) {
-        <img [src]="'http://localhost:3000' + u.imagenPerfil" alt="Foto de perfil" />
+        <img
+          [src]="apiUrl + u.imagenPerfil"
+          alt="Foto de perfil"
+        />
       } @else {
         <span class="inicial">{{ u.nombreUsuario.charAt(0).toUpperCase() }}</span>
       }

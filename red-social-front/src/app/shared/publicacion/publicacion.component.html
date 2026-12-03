@@ -1,3 +1,4 @@
+
 <article class="publicacion">
   <header class="cabecera-pub">
     <div class="autor">
@@ -10,7 +11,7 @@
         @if (publicacion().autor.imagenPerfil; as foto) {
           <img
             class="avatar"
-            [src]="'http://localhost:3000' + foto"
+            [src]="apiUrl + foto"
             [alt]="'Foto de ' + publicacion().autor.nombreUsuario"
           />
         } @else {

@@ -4,6 +4,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { environment } from '../../../environments/environment';
+
 import {
   UsersService,
   UsuarioAdmin,
@@ -49,6 +51,8 @@ interface NuevoUsuario {
   styleUrl: './usuarios.scss'
 })
 export class Usuarios implements OnInit {
+
+  readonly apiUrl = environment.apiUrl;
 
   private usersService = inject(UsersService);
   private publicacionesService = inject(PublicacionesService);

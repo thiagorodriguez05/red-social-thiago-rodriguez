@@ -3,8 +3,9 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../environments/environment';
 
-const API_URL = 'http://localhost:3000/stats';
+const API_URL = `${environment.apiUrl}/stats`;
 
 export interface PublicacionesPorUsuario {
   cantidad: number;

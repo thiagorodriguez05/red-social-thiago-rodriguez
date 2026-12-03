@@ -3,8 +3,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../environments/environment';
 
-const API_URL = 'http://localhost:3000/usuarios';
+const API_URL = `${environment.apiUrl}/usuarios`;
 
 export interface UsuarioAdmin {
   _id: string;
@@ -38,7 +39,6 @@ export interface VisitasPorUsuario {
   providedIn: 'root'
 })
 export class UsersService {
-
   private http = inject(HttpClient);
   private auth = inject(AuthService);
 

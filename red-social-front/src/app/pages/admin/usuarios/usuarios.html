@@ -81,7 +81,7 @@
                     <div class="avatar">
                       @if (usuario.imagenPerfil) {
                         <img
-                          [src]="'http://localhost:3000' + usuario.imagenPerfil"
+                          [src]="apiUrl + usuario.imagenPerfil"
                           [alt]="usuario.nombre"
                         />
                       } @else {
@@ -394,7 +394,7 @@
                   @if (publicacion.imagen) {
                     <div class="imagen-publicacion">
                       <img
-                        [src]="'http://localhost:3000' + publicacion.imagen"
+                        [src]="apiUrl + publicacion.imagen"
                         [alt]="publicacion.titulo">
                     </div>
                   }

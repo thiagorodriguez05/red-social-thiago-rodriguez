@@ -1,6 +1,9 @@
+
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+
+import { environment } from '../environments/environment';
 
 export interface Usuario {
   _id: string;
@@ -20,7 +23,7 @@ export interface LoginResponse {
   user: Usuario;
 }
 
-const API_URL = 'http://localhost:3000';
+const API_URL = environment.apiUrl;
 const TOKEN_KEY = 'token';
 const USER_KEY = 'usuario';
 
@@ -35,17 +38,34 @@ export class AuthService {
     return this.http.post<Usuario>(`${API_URL}/auth/register`, datos);
   }
 
-  login(identificador: string, password: string): Observable<LoginResponse> {
+  login(
+    identificador: string,
+    password: string
+  ): Observable<LoginResponse> {
     return this.http
-      .post<LoginResponse>(`${API_URL}/auth/login`, { identificador, password })
-      .pipe(tap((res) => this.guardarSesion(res.token, res.user)));
+      .post<LoginResponse>(
+        `${API_URL}/auth/login`,
+        { identificador, password }
+      )
+      .pipe(
+        tap((res) => this.guardarSesion(res.token, res.user))
+      );
   }
 
   actualizarNombreUsuario(nombreUsuario: string): Observable<Usuario> {
-    const headers = new HttpHeaders({ Authorization: `Bearer ${this.getToken() ?? ''}` });
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.getToken() ?? ''}`,
+    });
+
     return this.http
-      .patch<Usuario>(`${API_URL}/auth/perfil`, { nombreUsuario }, { headers })
-      .pipe(tap((usuario) => this.actualizarUsuarioLocal(usuario)));
+      .patch<Usuario>(
+        `${API_URL}/auth/perfil`,
+        { nombreUsuario },
+        { headers }
+      )
+      .pipe(
+        tap((usuario) => this.actualizarUsuarioLocal(usuario))
+      );
   }
 
   logout(): void {
@@ -62,10 +82,10 @@ export class AuthService {
     return !!this.getToken();
   }
 
-esAdministrador(): boolean {
-  const usuario = this.usuarioSignal() ?? this.leerUsuario();
-  return usuario?.perfil === 'administrador';
-}
+  esAdministrador(): boolean {
+    const usuario = this.usuarioSignal() ?? this.leerUsuario();
+    return usuario?.perfil === 'administrador';
+  }
 
   private guardarSesion(token: string, usuario: Usuario): void {
     localStorage.setItem(TOKEN_KEY, token);
