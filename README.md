@@ -2,20 +2,19 @@
 
 Aplicación web de red social desarrollada como proyecto académico para la materia **Programación IV**.
 
-Permite registrarse, iniciar sesión, publicar contenido con imagen opcional, comentar, dar me gusta y administrar usuarios. También incluye un panel de administración con estadísticas.
+Permite registrarse, iniciar sesión, publicar contenido con imagen opcional, comentar y dar me gusta. Incluye un perfil por usuario y un panel de administración de usuarios.
 
 ## Tecnologías
 
 ### Frontend
 - Angular (componentes standalone y signals)
 - TypeScript, HTML y SCSS
-- Chart.js para los gráficos de estadísticas
 
 ### Backend
 - NestJS sobre Node.js, con TypeScript
-- MongoDB (local o MongoDB Atlas) con Mongoose
-- JWT para autenticación y bcrypt para las contraseñas
-- class-validator para validar los datos y Multer para las imágenes
+- MongoDB con Mongoose
+- JWT para la autenticación y bcrypt para las contraseñas
+- class-validator para validar los datos y Multer para la subida de imágenes
 
 ## Estructura del proyecto
 
@@ -26,33 +25,28 @@ red-social/
 └── README.md
 ```
 
-## Funcionalidades
+## Estado del proyecto
 
-### Usuarios y autenticación
-- Registro de usuarios, con foto de perfil opcional.
+### Implementado
+- Registro de usuarios con foto de perfil opcional.
 - Inicio de sesión con nombre de usuario o correo. La sesión dura 15 minutos.
-- Aviso antes de que expire la sesión y cierre automático al vencer.
+- Aviso antes del vencimiento de la sesión (a los 10 minutos) y cierre automático al vencer.
 - Cambio de nombre de usuario desde el perfil.
-- Rutas privadas protegidas por guards.
+- Rutas privadas protegidas con guards.
 - Roles `usuario` y `administrador`.
-- Administración de usuarios (solo administradores): listar, crear, deshabilitar y habilitar. Un usuario deshabilitado no puede iniciar sesión.
-
-### Publicaciones
-- Creación de publicaciones con título, descripción e imagen opcional.
-- Listado paginado, con orden por fecha o por me gusta.
+- Publicaciones con título, descripción e imagen opcional.
+- Listado paginado de publicaciones, con orden por fecha o por me gusta.
 - Me gusta y quitar me gusta.
-- Baja lógica: la publicación puede darla de baja su autor o un administrador.
-- Últimas publicaciones de cada usuario en su perfil.
+- Baja lógica de publicaciones, por el autor o por un administrador.
+- Últimas publicaciones en el perfil de cada usuario.
+- Comentarios con carga de a 5 y botón "Ver más". Eliminación por el autor o por un administrador.
+- Backend de administración de usuarios: listar, crear, deshabilitar y habilitar. Un usuario deshabilitado no puede iniciar sesión.
 
-### Comentarios
-- Creación de comentarios.
-- Carga de a 5 comentarios con el botón "Ver más".
-- Eliminación de comentarios por su autor o por un administrador.
-
-### Estadísticas (solo administradores)
-- Publicaciones por usuario en un rango de fechas.
-- Comentarios en un rango de fechas.
-- Comentarios por publicación en un rango de fechas.
+### Pendiente
+- Pantallas de administración de usuarios en el front (`dashboard/usuarios`).
+- Estadísticas con gráficos (`dashboard/estadísticas`), tanto en el back como en el front.
+- PWA.
+- Tres pipes propias y tres directivas propias.
 
 ## Requisitos previos
 
@@ -87,6 +81,8 @@ JWT_EXPIRES=15m
 
 Si usás MongoDB Atlas, reemplazá `MONGO_URI` por la cadena de conexión de tu cluster.
 
+Si la carpeta `uploads/` no existe dentro de `red-social-back/`, creala: ahí se guardan las imágenes subidas.
+
 Iniciar el servidor en modo desarrollo:
 
 ```bash
@@ -112,13 +108,13 @@ Acceder desde el navegador a `http://localhost:4200`.
 El registro público siempre crea usuarios con perfil `usuario`. Para obtener un administrador:
 
 1. Registrate desde la aplicación.
-2. En la base de datos, en la colección `users`, cambiá el campo `perfil` de ese usuario a `administrador`. No modifiques el campo `password`.
+2. En la colección `users` de la base de datos, cambiá el campo `perfil` de ese usuario a `administrador`. No modifiques el campo `password`.
 3. Cerrá sesión e iniciá sesión de nuevo, porque el perfil se toma al momento del login.
 
 ## Seguridad
 
 - Las credenciales y claves privadas se configuran mediante variables de entorno.
-- Los archivos `.env` no deben subirse al repositorio.
+- Los archivos `.env` no se suben al repositorio.
 - Las rutas protegidas usan autenticación y autorización mediante JWT.
 
 ## Repositorio
