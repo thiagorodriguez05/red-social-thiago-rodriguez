@@ -1,0 +1,101 @@
+:root {
+  --color-primario: #4f46e5;
+  --color-primario-oscuro: #4338ca;
+  --color-primario-suave: #eef2ff;
+  --color-acento: #7c3aed;
+  --color-fondo: #f5f7fb;
+  --color-superficie: #ffffff;
+  --color-texto: #0f172a;
+  --color-texto-suave: #64748b;
+  --color-borde: #e2e8f0;
+  --color-peligro: #dc2626;
+  --sombra: 0 4px 18px rgba(15, 23, 42, 0.07);
+  --radio: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-texto);
+  line-height: 1.5;
+  background: linear-gradient(180deg, #e0e7ff 0, var(--color-fondo) 280px);
+  background-attachment: fixed;
+}
+
+h1, h2, h3 {
+  color: var(--color-texto);
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--color-primario);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:focus {
+    outline: none;
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px var(--color-primario-suave);
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+// Tarjeta genérica: la usan Mi perfil y las secciones de la app
+.tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--sombra);
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+  }
+}
+
+// Botón principal, usado en modales y formularios
+.btn-primario {
+  background: linear-gradient(135deg, var(--color-primario), var(--color-acento));
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.5rem 1.1rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+  transition: transform 0.1s, box-shadow 0.15s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

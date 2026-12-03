@@ -1,0 +1,508 @@
+
+<app-admin-navbar></app-admin-navbar>
+
+<div class="usuarios-container">
+
+  <header class="pagina-header">
+    <div>
+      <span class="subtitulo">ADMINISTRACIÓN</span>
+      <h1>Usuarios</h1>
+      <p>Gestioná las cuentas registradas en la plataforma.</p>
+    </div>
+
+    <div class="header-acciones">
+      <div class="total-usuarios">
+        <span>Total de usuarios</span>
+        <strong>{{ usuarios().length }}</strong>
+      </div>
+
+      <button
+        class="btn-nuevo"
+        type="button"
+        (click)="abrirFormulario()">
+        + Nuevo usuario
+      </button>
+    </div>
+  </header>
+
+  <section class="contenido">
+
+    <div class="barra-superior">
+      <div class="buscador">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Buscar por nombre, correo o usuario..."
+          [(ngModel)]="busqueda"
+        />
+      </div>
+
+      <button
+        class="btn-actualizar"
+        type="button"
+        (click)="cargarUsuarios(); cargarEstadisticasVisitas()"
+        [disabled]="cargando() || cargandoEstadisticas()">
+        ↻ Actualizar
+      </button>
+    </div>
+
+    @if (mensaje()) {
+      <div class="mensaje-exito">{{ mensaje() }}</div>
+    }
+
+    @if (error()) {
+      <div class="mensaje error">{{ error() }}</div>
+    }
+
+    @if (cargando()) {
+      <div class="mensaje">Cargando usuarios...</div>
+    }
+
+    @if (!cargando()) {
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Correo</th>
+              <th>Perfil</th>
+              <th>Inicios de sesión</th>
+              <th>Visitas al perfil</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (usuario of usuariosFiltrados(); track usuario._id) {
+              <tr>
+                <td>
+                  <div class="usuario-info">
+                    <div class="avatar">
+                      @if (usuario.imagenPerfil) {
+                        <img
+                          [src]="'http://localhost:3000' + usuario.imagenPerfil"
+                          [alt]="usuario.nombre"
+                        />
+                      } @else {
+                        {{ usuario.nombre.charAt(0).toUpperCase() }}
+                      }
+                    </div>
+
+                    <div>
+                      <strong>
+                        {{ usuario.nombre }} {{ usuario.apellido }}
+                      </strong>
+                      <span>&#64;{{ usuario.nombreUsuario }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>{{ usuario.correo }}</td>
+
+                <td>
+                  <span class="perfil">
+                    {{ usuario.perfil | rolUsuario }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="estadistica-valor">
+                    {{ usuario.cantidadIniciosSesion ?? 0 }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (cargandoEstadisticas()) {
+                    <span class="estadistica-cargando">Cargando...</span>
+                  } @else {
+                    <span class="estadistica-valor">
+                      {{ obtenerVisitas(usuario._id) }}
+                    </span>
+                  }
+                </td>
+
+                <td>
+                  <span
+                    class="estado"
+                    [class.activo]="usuario.activo"
+                    [class.inactivo]="!usuario.activo"
+                    [appEstadoUsuario]="usuario.activo">
+                    {{ usuario.activo ? 'Activo' : 'Deshabilitado' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="acciones-usuario">
+
+                    <button
+                      class="btn-publicaciones"
+                      type="button"
+                      (click)="abrirPublicaciones(usuario)">
+                      Ver publicaciones
+                    </button>
+
+                    <button
+                      class="btn-estado"
+                      [class.habilitar]="!usuario.activo"
+                      [class.deshabilitar]="usuario.activo"
+                      type="button"
+                      (click)="cambiarEstado(usuario)">
+                      {{ usuario.activo ? 'Deshabilitar' : 'Habilitar' }}
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="sin-resultados">
+                  No se encontraron usuarios.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+</div>
+
+<!-- MODAL DE NUEVO USUARIO -->
+@if (mostrarFormulario()) {
+  <div class="modal-overlay" (click)="cerrarFormulario()">
+
+    <section class="modal" (click)="$event.stopPropagation()">
+
+      <header class="modal-header">
+        <div>
+          <span class="subtitulo">ADMINISTRACIÓN</span>
+          <h2>Nuevo usuario</h2>
+          <p>Completá los datos para registrar una cuenta.</p>
+        </div>
+
+        <button
+          class="btn-cerrar"
+          type="button"
+          (click)="cerrarFormulario()"
+          [disabled]="creando()">
+          ×
+        </button>
+      </header>
+
+      <form (ngSubmit)="crearUsuario()" #formUsuario="ngForm">
+
+        <div class="form-grid">
+
+          <label>
+            Nombre *
+            <input
+              type="text"
+              name="nombre"
+              [(ngModel)]="nuevoUsuario.nombre"
+              appAutoFocus
+              required>
+          </label>
+
+          <label>
+            Apellido *
+            <input
+              type="text"
+              name="apellido"
+              [(ngModel)]="nuevoUsuario.apellido"
+              required>
+          </label>
+
+          <label>
+            Correo electrónico *
+            <input
+              type="email"
+              name="correo"
+              [(ngModel)]="nuevoUsuario.correo"
+              required>
+          </label>
+
+          <label>
+            Nombre de usuario *
+            <input
+              type="text"
+              name="nombreUsuario"
+              [(ngModel)]="nuevoUsuario.nombreUsuario"
+              minlength="3"
+              maxlength="20"
+              required>
+          </label>
+
+          <label>
+            Contraseña *
+            <input
+              type="password"
+              name="password"
+              [(ngModel)]="nuevoUsuario.password"
+              minlength="8"
+              pattern="(?=.*[A-Z])(?=.*[0-9]).+"
+              required>
+            <small>
+              Mínimo 8 caracteres, una mayúscula y un número.
+            </small>
+          </label>
+
+          <label>
+            Fecha de nacimiento *
+            <input
+              type="date"
+              name="fechaNacimiento"
+              [(ngModel)]="nuevoUsuario.fechaNacimiento"
+              required>
+          </label>
+
+          <div class="campo-perfil campo-completo">
+            <span class="campo-titulo">Perfil *</span>
+
+            <div class="opciones-perfil">
+
+              <label class="opcion-radio">
+                <input
+                  type="radio"
+                  name="perfil"
+                  [(ngModel)]="nuevoUsuario.perfil"
+                  value="usuario"
+                  required>
+                <span>Usuario</span>
+              </label>
+
+              <label class="opcion-radio">
+                <input
+                  type="radio"
+                  name="perfil"
+                  [(ngModel)]="nuevoUsuario.perfil"
+                  value="administrador"
+                  required>
+                <span>Administrador</span>
+              </label>
+
+            </div>
+          </div>
+
+          <label>
+            Imagen de perfil
+            <input
+              type="file"
+              accept="image/*"
+              (change)="seleccionarImagen($event)">
+          </label>
+
+          <label class="campo-completo">
+            Descripción
+            <textarea
+              name="descripcion"
+              [(ngModel)]="nuevoUsuario.descripcion"
+              maxlength="300"
+              rows="3"
+              placeholder="Contanos algo sobre el usuario...">
+            </textarea>
+          </label>
+
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cerrarFormulario()"
+            [disabled]="creando()">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-guardar"
+            [disabled]="creando() || formUsuario.invalid">
+            {{ creando() ? 'Creando...' : 'Crear usuario' }}
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+  </div>
+}
+
+<!-- MODAL DE PUBLICACIONES DEL USUARIO -->
+@if (mostrarPublicaciones()) {
+  <div
+    class="modal-overlay"
+    (click)="cerrarPublicaciones()">
+
+    <section
+      class="modal modal-publicaciones"
+      (click)="$event.stopPropagation()">
+
+      <header class="modal-header">
+        <div>
+          <span class="subtitulo">MODERACIÓN</span>
+
+          <h2>Publicaciones</h2>
+
+          @if (usuarioSeleccionado(); as usuario) {
+            <p>
+              Publicaciones de
+              <strong>
+                {{ usuario.nombre }} {{ usuario.apellido }}
+              </strong>
+              (@{{ usuario.nombreUsuario }})
+            </p>
+          }
+        </div>
+
+        <button
+          class="btn-cerrar"
+          type="button"
+          (click)="cerrarPublicaciones()"
+          [disabled]="eliminandoPublicacion() !== null">
+          ×
+        </button>
+      </header>
+
+      <div class="contenido-publicaciones">
+
+        @if (cargandoPublicaciones()) {
+          <div class="mensaje">
+            Cargando publicaciones...
+          </div>
+        }
+
+        @if (error()) {
+          <div class="mensaje error">
+            {{ error() }}
+          </div>
+        }
+
+        @if (!cargandoPublicaciones()) {
+
+          @if (publicacionesUsuario().length > 0) {
+
+            <div class="lista-publicaciones">
+
+              @for (publicacion of publicacionesUsuario(); track publicacion._id) {
+
+                <article
+                  class="tarjeta-publicacion"
+                  appResaltarHover>
+
+                  @if (publicacion.imagen) {
+                    <div class="imagen-publicacion">
+                      <img
+                        [src]="'http://localhost:3000' + publicacion.imagen"
+                        [alt]="publicacion.titulo">
+                    </div>
+                  }
+
+                  <div class="datos-publicacion">
+
+                    <h3>{{ publicacion.titulo }}</h3>
+
+                    <p>{{ publicacion.descripcion }}</p>
+
+                    <span class="fecha-publicacion">
+                      {{ publicacion.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                    </span>
+
+                    <button
+                      class="btn-eliminar-publicacion"
+                      type="button"
+                      (click)="solicitarEliminarPublicacion(publicacion)"
+                      [disabled]="eliminandoPublicacion() !== null">
+                      Eliminar publicación
+                    </button>
+
+                  </div>
+
+                </article>
+
+              }
+
+            </div>
+
+          } @else if (!error()) {
+
+            <div class="sin-publicaciones">
+              <span>Este usuario todavía no tiene publicaciones.</span>
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+      <footer class="modal-footer">
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarPublicaciones()"
+          [disabled]="eliminandoPublicacion() !== null">
+          Cerrar
+        </button>
+      </footer>
+
+    </section>
+
+  </div>
+}
+
+<!-- MODAL PERSONALIZADO DE CONFIRMACIÓN -->
+@if (publicacionAEliminar(); as publicacion) {
+  <div
+    class="modal-overlay modal-confirmacion-overlay"
+    (click)="cancelarEliminarPublicacion()">
+
+    <section
+      class="modal modal-confirmacion"
+      (click)="$event.stopPropagation()">
+
+      <header class="modal-header">
+        <div>
+          <span class="subtitulo">MODERACIÓN</span>
+          <h2>Eliminar publicación</h2>
+        </div>
+      </header>
+
+      <p>
+        ¿Estás seguro de que querés eliminar
+        <strong>{{ publicacion.titulo }}</strong>?
+      </p>
+
+      <p class="texto-confirmacion">
+        Esta acción quitará la publicación de la red social.
+      </p>
+
+      <div class="acciones-confirmacion">
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cancelarEliminarPublicacion()"
+          [disabled]="eliminandoPublicacion() !== null">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-confirmar-eliminar"
+          (click)="confirmarEliminarPublicacion()"
+          [disabled]="eliminandoPublicacion() !== null">
+          {{
+            eliminandoPublicacion() === publicacion._id
+              ? 'Eliminando...'
+              : 'Sí, eliminar'
+          }}
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+}

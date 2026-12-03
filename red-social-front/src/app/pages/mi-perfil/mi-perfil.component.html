@@ -1,0 +1,106 @@
+<app-navbar />
+
+<main class="contenedor">
+  @if (usuario(); as u) {
+    <section class="cabecera">
+      @if (fotoUrl(); as url) {
+        <img [src]="url" [alt]="'Foto de ' + u.nombreUsuario" class="foto" />
+      } @else {
+        <div class="foto inicial-grande">{{ u.nombreUsuario.charAt(0).toUpperCase() }}</div>
+      }
+      <div>
+        <h1>{{ u.nombre }} {{ u.apellido }}</h1>
+        <p class="usuario">&#64;{{ u.nombreUsuario }}</p>
+        <span class="perfil" [class.admin]="u.perfil === 'administrador'">
+          {{ u.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}
+        </span>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Datos personales</h2>
+      <dl>
+        <dt>Correo</dt>
+        <dd>{{ u.correo }}</dd>
+
+        <dt>Fecha de nacimiento</dt>
+        <dd>{{ u.fechaNacimiento | date: 'dd/MM/yyyy' }}</dd>
+
+        <dt>Descripción</dt>
+        <dd>{{ u.descripcion || 'Sin descripción' }}</dd>
+      </dl>
+    </section>
+
+    <section class="tarjeta bloque-nombre">
+      <div class="encabezado-bloque">
+        <div>
+          <h2>Nombre de usuario</h2>
+          <p class="ayuda">Así te ven los demás en publicaciones y comentarios.</p>
+        </div>
+        @if (!editandoNombre()) {
+          <button type="button" class="btn-secundario" (click)="abrirEdicion()">Editar</button>
+        }
+      </div>
+
+      @if (editandoNombre()) {
+        <form class="editor" (ngSubmit)="guardarNombre()">
+          <label class="campo">
+            <span class="prefijo">&#64;</span>
+            <input
+              name="nombreUsuario"
+              maxlength="20"
+              autocomplete="off"
+              [ngModel]="nuevoNombre()"
+              (ngModelChange)="nuevoNombre.set($event)"
+            />
+          </label>
+
+          <div class="pie-campo">
+            <small [class.invalido]="!nombreValido()">
+              {{ nombreValido() ? 'Nombre válido' : '3 a 20 caracteres: letras, números, _ o .' }}
+            </small>
+            <small>{{ nuevoNombre().length }}/20</small>
+          </div>
+
+          @if (errorNombre()) {
+            <p class="error">{{ errorNombre() }}</p>
+          }
+
+          <div class="acciones">
+            <button type="button" class="btn-secundario" (click)="editandoNombre.set(false)">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn-primario"
+              [disabled]="guardandoNombre() || !nombreValido()"
+            >
+              {{ guardandoNombre() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="nombre-actual">
+          <span class="arroba">&#64;</span>
+          <span class="nombre-texto">{{ u.nombreUsuario }}</span>
+        </div>
+      }
+    </section>
+
+
+    <h2 class="titulo-seccion">Mis últimas publicaciones</h2>
+
+    <div class="lista">
+      @for (publicacion of ultimas(); track publicacion._id) {
+        <app-publicacion
+          [publicacion]="publicacion"
+          (eliminada)="onEliminada($event)"
+        />
+      } @empty {
+        <section class="tarjeta">
+          <p class="vacio">Todavía no publicaste nada.</p>
+        </section>
+      }
+    </div>
+  }
+</main>

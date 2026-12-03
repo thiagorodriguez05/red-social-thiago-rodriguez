@@ -1,0 +1,63 @@
+<section class="comentarios">
+  <button type="button" class="alternar" (click)="alternar()">
+    {{ abierto() ? 'Ocultar comentarios' : 'Ver comentarios' }}
+    @if (cargado()) {
+      ({{ total() }})
+    }
+  </button>
+
+  @if (abierto()) {
+    <form class="nuevo" (ngSubmit)="publicar()">
+      <input
+        name="texto"
+        maxlength="500"
+        placeholder="Escribí un comentario"
+        [ngModel]="texto()"
+        (ngModelChange)="texto.set($event)"
+      />
+      <button type="submit" [disabled]="enviando() || !texto().trim()">Comentar</button>
+    </form>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    @for (comentario of items(); track comentario._id) {
+      <div class="comentario">
+        <div class="cabecera">
+          <strong>{{ comentario.autor.nombreUsuario }}</strong>
+          <small>{{ comentario.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+          @if (puedeEliminar(comentario)) {
+            <button type="button" class="eliminar" (click)="comentarioAEliminar.set(comentario._id)">
+              Eliminar
+            </button>
+          }
+        </div>
+        <p>{{ comentario.texto }}</p>
+      </div>
+    } @empty {
+      @if (!cargando()) {
+        <p class="vacio">Todavía no hay comentarios.</p>
+      }
+    }
+
+    @if (cargando()) {
+      <p class="vacio">Cargando...</p>
+    }
+
+    @if (hayMas() && !cargando()) {
+      <button type="button" class="ver-mas" (click)="cargarMas()">Ver más</button>
+    }
+  }
+</section>
+
+@if (comentarioAEliminar()) {
+  <app-modal
+    titulo="Eliminar comentario"
+    mensaje="¿Seguro que querés eliminar este comentario?"
+    textoConfirmar="Eliminar"
+    [mostrarCancelar]="true"
+    (confirmar)="eliminar()"
+    (cerrar)="comentarioAEliminar.set(null)"
+  />
+}

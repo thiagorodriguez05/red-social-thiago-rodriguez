@@ -1,0 +1,34 @@
+<main class="pagina">
+  <section class="tarjeta">
+    <h1>Red Social</h1>
+    <p class="subtitulo">Inicia sesión para continuar</p>
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <label>
+        Correo o nombre de usuario
+        <input formControlName="identificador" autocomplete="username" />
+        @if (form.controls.identificador.touched && form.controls.identificador.hasError('required')) {
+          <span class="error">Este campo es obligatorio</span>
+        }
+      </label>
+
+      <label>
+        Contraseña
+        <input type="password" formControlName="password" autocomplete="current-password" />
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <span class="error">Ingresa tu contraseña</span>
+        }
+      </label>
+
+      <button type="submit" class="btn-primario" [disabled]="cargando()">
+        {{ cargando() ? 'Ingresando...' : 'Iniciar sesión' }}
+      </button>
+    </form>
+
+    <p class="pie">¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
+  </section>
+</main>
+
+@if (modal(); as m) {
+  <app-modal [titulo]="m.titulo" [mensaje]="m.mensaje" (cerrar)="modal.set(null)" />
+}

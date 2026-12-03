@@ -1,0 +1,90 @@
+<main class="pagina">
+  <section class="tarjeta">
+    <h1>Crear cuenta</h1>
+    <p class="subtitulo">Completa tus datos para unirte</p>
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div class="fila">
+        <label>
+          Nombre
+          <input formControlName="nombre" />
+          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            <span class="error">El nombre es obligatorio</span>
+          }
+        </label>
+        <label>
+          Apellido
+          <input formControlName="apellido" />
+          @if (form.controls.apellido.touched && form.controls.apellido.invalid) {
+            <span class="error">El apellido es obligatorio</span>
+          }
+        </label>
+      </div>
+
+      <label>
+        Correo
+        <input type="email" formControlName="correo" autocomplete="email" />
+        @if (form.controls.correo.touched && form.controls.correo.invalid) {
+          <span class="error">Ingresa un correo válido</span>
+        }
+      </label>
+
+      <label>
+        Nombre de usuario
+        <input formControlName="nombreUsuario" autocomplete="username" />
+        @if (form.controls.nombreUsuario.touched && form.controls.nombreUsuario.invalid) {
+          <span class="error">Debe tener entre 3 y 20 caracteres</span>
+        }
+      </label>
+
+      <label>
+        Contraseña
+        <input type="password" formControlName="password" autocomplete="new-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="error">
+            Mínimo 8 caracteres, una mayúscula y un número
+          </span>
+        }
+      </label>
+
+      <label>
+        Repetir contraseña
+        <input type="password" formControlName="repetir" autocomplete="new-password" />
+        @if (form.controls.repetir.touched && form.hasError('noCoincide')) {
+          <span class="error">Las contraseñas no coinciden</span>
+        }
+      </label>
+
+      <label>
+        Fecha de nacimiento
+        <input type="date" formControlName="fechaNacimiento" />
+        @if (form.controls.fechaNacimiento.touched && form.controls.fechaNacimiento.invalid) {
+          <span class="error">Ingresa tu fecha de nacimiento</span>
+        }
+      </label>
+
+      <label>
+        Descripción breve
+        <textarea formControlName="descripcion" rows="3" maxlength="300"></textarea>
+        @if (form.controls.descripcion.touched && form.controls.descripcion.invalid) {
+          <span class="error">Máximo 300 caracteres</span>
+        }
+      </label>
+
+      <label>
+        Imagen de perfil (opcional)
+        <input type="file" accept="image/*" (change)="seleccionarArchivo($event)" />
+      </label>
+
+      <button type="submit" class="btn-primario" [disabled]="cargando()">
+        {{ cargando() ? 'Creando cuenta...' : 'Registrarme' }}
+      </button>
+    </form>
+
+    <p class="pie">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+  </section>
+</main>
+
+@if (modal(); as m) {
+  <app-modal [titulo]="m.titulo" [mensaje]="m.mensaje" (cerrar)="cerrarModal()" />
+}

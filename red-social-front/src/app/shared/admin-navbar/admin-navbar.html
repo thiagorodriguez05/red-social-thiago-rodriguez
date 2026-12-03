@@ -1,0 +1,59 @@
+
+<nav class="admin-navbar">
+
+  <a routerLink="/admin" class="brand">
+    <div class="brand-icon">R</div>
+
+    <div class="brand-info">
+      <strong>RedSocial</strong>
+      <span>Administración</span>
+    </div>
+  </a>
+
+  <div class="nav-links">
+
+    <a
+      routerLink="/admin"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-link">
+      <span>▦</span>
+      Dashboard
+    </a>
+
+    <a
+      routerLink="/admin/usuarios"
+      routerLinkActive="active"
+      class="nav-link">
+      <span>♙</span>
+      Usuarios
+    </a>
+
+    <a
+      routerLink="/admin/estadisticas"
+      routerLinkActive="active"
+      class="nav-link">
+      <span>▥</span>
+      Estadísticas
+    </a>
+
+  </div>
+
+  <div class="nav-actions">
+
+    <div class="nav-version">
+      <span>Panel administrativo</span>
+      <strong>RedSocial v1.0</strong>
+    </div>
+
+    <button
+      class="btn-cerrar-sesion"
+      type="button"
+      (click)="cerrarSesion()">
+      <span>↪</span>
+      Cerrar sesión
+    </button>
+
+  </div>
+
+</nav>

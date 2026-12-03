@@ -1,0 +1,233 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.admin-navbar {
+  min-height: 82px;
+  padding: 12px 35px;
+  background: #182437;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  box-shadow: 0 3px 12px #17243a15;
+}
+
+// MARCA
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 43px;
+  height: 43px;
+  background: #4779dc;
+  color: white;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.brand-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    color: white;
+    font-size: 16px;
+  }
+
+  span {
+    color: #9baac0;
+    font-size: 11px;
+  }
+}
+
+// ENLACES
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 17px;
+  color: #b8c4d5;
+  text-decoration: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+
+  span {
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: #263750;
+    color: white;
+  }
+
+  &.active {
+    background: #315b9e;
+    color: white;
+  }
+}
+
+// ACCIONES
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+// VERSIÓN
+
+.nav-version {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: right;
+
+  span {
+    color: #9baac0;
+    font-size: 10px;
+  }
+
+  strong {
+    color: white;
+    font-size: 12px;
+  }
+}
+
+// CERRAR SESIÓN
+
+.btn-cerrar-sesion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid #40516b;
+  border-radius: 9px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  span {
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: #a83d4b;
+    border-color: #a83d4b;
+    color: white;
+  }
+}
+
+// TABLETS
+
+@media (max-width: 1000px) {
+  .admin-navbar {
+    padding: 12px 20px;
+    gap: 12px;
+  }
+
+  .nav-link {
+    padding: 11px 10px;
+    font-size: 12px;
+  }
+
+  .nav-actions {
+    gap: 10px;
+  }
+}
+
+// CELULARES
+
+@media (max-width: 600px) {
+  .admin-navbar {
+    padding: 13px 14px;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .brand {
+    width: 100%;
+    justify-content: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #344258;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 5px;
+  }
+
+  .nav-link {
+    flex: 1;
+    padding: 11px 5px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .nav-link span {
+    font-size: 15px;
+  }
+
+  .nav-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nav-version {
+    width: 100%;
+    text-align: center;
+    padding-top: 10px;
+    border-top: 1px solid #344258;
+  }
+
+  .btn-cerrar-sesion {
+    width: 100%;
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 370px) {
+  .nav-link {
+    font-size: 10px;
+    padding: 10px 3px;
+  }
+
+  .nav-version span {
+    font-size: 9px;
+  }
+
+  .nav-version strong {
+    font-size: 11px;
+  }
+}

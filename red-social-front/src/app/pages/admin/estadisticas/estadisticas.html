@@ -1,0 +1,371 @@
+
+<app-admin-navbar></app-admin-navbar>
+
+<main class="estadisticas-page">
+
+  <!-- Encabezado -->
+  <section class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRACIÓN</span>
+      <h1>Estadísticas</h1>
+      <p>Analizá la actividad y participación de la comunidad.</p>
+    </div>
+  </section>
+
+  <!-- Filtros -->
+  <section class="filtros-card">
+
+    <div class="filtros-titulo">
+      <div>
+        <h2>Filtrar estadísticas</h2>
+        <p>Seleccioná el período que querés analizar.</p>
+      </div>
+    </div>
+
+    <div class="filtros-contenido">
+
+      <div class="campo">
+        <label for="desde">Desde</label>
+        <input
+          id="desde"
+          type="date"
+          [(ngModel)]="desde"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="hasta">Hasta</label>
+        <input
+          id="hasta"
+          type="date"
+          [(ngModel)]="hasta"
+        />
+      </div>
+
+      <button
+        class="btn-filtrar"
+        (click)="cargarEstadisticas()"
+        [disabled]="cargando()"
+      >
+        @if (cargando()) {
+          Cargando...
+        } @else {
+          Aplicar filtros
+        }
+      </button>
+
+    </div>
+  </section>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="mensaje-error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Indicadores -->
+  <section class="indicadores">
+
+    <article class="indicador-card">
+      <div class="indicador-icono publicaciones-icono">
+        <span>▤</span>
+      </div>
+
+      <div>
+        <p>Publicaciones</p>
+        <h3>{{ totalPublicaciones() }}</h3>
+      </div>
+    </article>
+
+    <article class="indicador-card">
+      <div class="indicador-icono comentarios-icono">
+        <span>▤</span>
+      </div>
+
+      <div>
+        <p>Comentarios</p>
+        <h3>{{ totalComentarios() }}</h3>
+      </div>
+    </article>
+
+    <article class="indicador-card">
+      <div class="indicador-icono usuarios-icono">
+        <span>♙</span>
+      </div>
+
+      <div>
+        <p>Usuarios con publicaciones</p>
+        <h3>{{ usuariosConPublicaciones() }}</h3>
+      </div>
+    </article>
+
+    <article class="indicador-card">
+      <div class="indicador-icono actividad-icono">
+        <span>◉</span>
+      </div>
+
+      <div>
+        <p>Publicaciones comentadas</p>
+        <h3>{{ publicacionesConComentarios() }}</h3>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Estado de carga -->
+  @if (cargando()) {
+
+    <div class="estado-cargando">
+      <div class="spinner"></div>
+      <p>Cargando estadísticas...</p>
+    </div>
+
+  } @else {
+
+    <!-- Gráficos -->
+    <section class="graficos-grid">
+
+      <!-- Gráfico de publicaciones -->
+      <article class="grafico-card">
+
+        <div class="card-header">
+          <div>
+            <h2>Publicaciones por usuario</h2>
+            <p>Comparación de publicaciones realizadas.</p>
+          </div>
+        </div>
+
+        <div class="grafico-contenedor">
+          <canvas #publicacionesChart></canvas>
+
+          @if (publicacionesUsuarios().length === 0) {
+            <div class="sin-datos">
+              No hay publicaciones para mostrar en este período.
+            </div>
+          }
+        </div>
+
+      </article>
+
+      <!-- Gráfico de comentarios -->
+      <article class="grafico-card">
+
+        <div class="card-header">
+          <div>
+            <h2>Comentarios por publicación</h2>
+            <p>Distribución de los comentarios recibidos.</p>
+          </div>
+        </div>
+
+        <div class="grafico-contenedor grafico-circular">
+          <canvas #comentariosChart></canvas>
+
+          @if (comentariosPublicaciones().length === 0) {
+            <div class="sin-datos">
+              No hay comentarios para mostrar en este período.
+            </div>
+          }
+        </div>
+
+      </article>
+
+      <!-- Gráfico de ingresos por usuario -->
+      <article class="grafico-card">
+
+        <div class="card-header">
+          <div>
+            <h2>Inicios de sesión por usuario</h2>
+            <p>Cantidad de ingresos realizados por cada usuario.</p>
+          </div>
+        </div>
+
+        <div class="grafico-contenedor">
+          <canvas #ingresosChart></canvas>
+
+          @if (usuariosAdmin().length === 0) {
+            <div class="sin-datos">
+              No hay usuarios para mostrar.
+            </div>
+          }
+        </div>
+
+      </article>
+
+      <!-- Gráfico de visitas por usuario -->
+      <article class="grafico-card">
+
+        <div class="card-header">
+          <div>
+            <h2>Visitas por usuario</h2>
+            <p>Cantidad de visitas recibidas en cada perfil.</p>
+          </div>
+        </div>
+
+        <div class="grafico-contenedor">
+          <canvas #visitasChart></canvas>
+
+          @if (usuariosAdmin().length === 0) {
+            <div class="sin-datos">
+              No hay usuarios para mostrar.
+            </div>
+          }
+        </div>
+
+      </article>
+
+      <!-- Gráfico de Me gusta por día -->
+      <article class="grafico-card grafico-ancho">
+
+        <div class="card-header">
+          <div>
+            <h2>Me gusta por día</h2>
+            <p>
+              Evolución de las interacciones recibidas por las publicaciones.
+            </p>
+          </div>
+        </div>
+
+        <div class="grafico-contenedor">
+          <canvas #meGustaChart></canvas>
+
+          @if (meGustaPorDia().length === 0) {
+            <div class="sin-datos">
+              No hay Me gusta para mostrar en este período.
+            </div>
+          }
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- Tabla de publicaciones por usuario -->
+    <section class="tabla-card">
+
+      <div class="card-header">
+        <div>
+          <h2>Actividad por usuario</h2>
+          <p>Detalle de publicaciones realizadas por cada usuario.</p>
+        </div>
+
+        <span class="cantidad-registros">
+          {{ publicacionesUsuarios().length }} usuarios
+        </span>
+      </div>
+
+      <div class="tabla-scroll">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Nombre completo</th>
+              <th>Publicaciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (
+              usuario of publicacionesUsuarios();
+              track usuario.usuarioId
+            ) {
+              <tr>
+
+                <td class="usuario-nombre">
+                  {{ usuario.nombreUsuario }}
+                </td>
+
+                <td>
+                  {{ usuario.nombre }} {{ usuario.apellido }}
+                </td>
+
+                <td>
+                  <span class="cantidad-badge">
+                    {{ usuario.cantidad }}
+                  </span>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="tabla-vacia">
+                  No hay usuarios con publicaciones en este período.
+                </td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+    <!-- Tabla de comentarios por publicación -->
+    <section class="tabla-card">
+
+      <div class="card-header">
+        <div>
+          <h2>Comentarios por publicación</h2>
+          <p>Detalle de la participación en cada publicación.</p>
+        </div>
+
+        <span class="cantidad-registros">
+          {{ comentariosPublicaciones().length }} publicaciones
+        </span>
+      </div>
+
+      <div class="tabla-scroll">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Publicación</th>
+              <th>Cantidad de comentarios</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (
+              publicacion of comentariosPublicaciones();
+              track publicacion.publicacionId
+            ) {
+              <tr>
+
+                <td class="usuario-nombre">
+                  {{ publicacion.titulo }}
+                </td>
+
+                <td>
+                  <span class="cantidad-badge">
+                    {{ publicacion.cantidad }}
+                  </span>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2" class="tabla-vacia">
+                  No hay publicaciones con comentarios en este período.
+                </td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  }
+
+  <!-- Footer -->
+  <footer class="estadisticas-footer">
+    Panel de administración · Estadísticas
+  </footer>
+
+</main>

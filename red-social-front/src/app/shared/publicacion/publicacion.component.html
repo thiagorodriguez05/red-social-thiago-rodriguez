@@ -1,0 +1,81 @@
+<article class="publicacion">
+  <header class="cabecera-pub">
+    <div class="autor">
+
+      <a
+        class="enlace-perfil"
+        [routerLink]="['/perfil', publicacion().autor._id]"
+        [attr.aria-label]="'Ver perfil de ' + publicacion().autor.nombreUsuario"
+      >
+        @if (publicacion().autor.imagenPerfil; as foto) {
+          <img
+            class="avatar"
+            [src]="'http://localhost:3000' + foto"
+            [alt]="'Foto de ' + publicacion().autor.nombreUsuario"
+          />
+        } @else {
+          <span class="avatar inicial">
+            {{ publicacion().autor.nombreUsuario.charAt(0).toUpperCase() }}
+          </span>
+        }
+      </a>
+
+      <div class="datos-autor">
+        <a
+          class="enlace-nombre"
+          [routerLink]="['/perfil', publicacion().autor._id]"
+        >
+          <strong>{{ publicacion().autor.nombreUsuario }}</strong>
+        </a>
+
+        <small>{{ publicacion().createdAt | tiempoRelativo }}</small>
+      </div>
+
+    </div>
+
+    @if (puedeEliminar()) {
+      <button
+        type="button"
+        class="btn-eliminar"
+        (click)="confirmarEliminar.set(true)"
+      >
+        Eliminar
+      </button>
+    }
+  </header>
+
+  <h3>{{ publicacion().titulo }}</h3>
+
+  <p class="descripcion">
+    {{ publicacion().descripcion | truncarTexto:150 }}
+  </p>
+
+  @if (imagenUrl(); as url) {
+    <img [src]="url" [alt]="publicacion().titulo" class="imagen" />
+  }
+
+  <footer>
+    <button
+      type="button"
+      class="btn-like"
+      [class.activo]="meGusta()"
+      [disabled]="ocupado()"
+      (click)="alternarLike()"
+    >
+      {{ meGusta() ? '♥' : '♡' }} {{ likes() }}
+    </button>
+  </footer>
+
+  <app-comentarios [publicacionId]="publicacion()._id" />
+</article>
+
+@if (confirmarEliminar()) {
+  <app-modal
+    titulo="Eliminar publicación"
+    mensaje="¿Seguro que querés eliminar esta publicación?"
+    textoConfirmar="Eliminar"
+    [mostrarCancelar]="true"
+    (confirmar)="eliminar()"
+    (cerrar)="confirmarEliminar.set(false)"
+  />
+}

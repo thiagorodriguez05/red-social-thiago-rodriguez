@@ -1,0 +1,202 @@
+
+<app-admin-navbar></app-admin-navbar>
+
+<div class="admin-layout">
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="breadcrumb">Administración / Dashboard</span>
+        <h1>Panel de control</h1>
+      </div>
+
+      <div class="admin-profile">
+        <div class="avatar">A</div>
+        <div>
+          <strong>Administrador</strong>
+          <span>Panel de gestión</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- BIENVENIDA -->
+    <section class="welcome">
+      <div>
+        <h2>¡Bienvenido al panel de administración!</h2>
+        <p>Desde aquí podés gestionar la actividad de tu red social.</p>
+      </div>
+      <div class="welcome-icon">📊</div>
+    </section>
+
+    <!-- FILTROS -->
+    <section class="filters-card">
+      <div class="filters-heading">
+        <div>
+          <h2>Filtrar estadísticas</h2>
+          <p>Seleccioná el período que querés consultar.</p>
+        </div>
+      </div>
+
+      <div class="filters-fields">
+        <label>
+          Desde
+          <input type="date" [(ngModel)]="desde">
+        </label>
+
+        <label>
+          Hasta
+          <input type="date" [(ngModel)]="hasta">
+        </label>
+
+        <button
+          type="button"
+          (click)="cargarEstadisticas()"
+          [disabled]="cargando()">
+          {{ cargando() ? 'Cargando...' : 'Aplicar filtros' }}
+        </button>
+      </div>
+    </section>
+
+    @if (error()) {
+      <div class="error-message">
+        {{ error() }}
+      </div>
+    }
+
+    <!-- INDICADORES -->
+    <section class="section-heading">
+      <div>
+        <h2>Resumen general</h2>
+        <p>Datos correspondientes al período seleccionado.</p>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon users-icon">♙</div>
+        <span class="stat-label">Usuarios que publicaron</span>
+        <strong class="stat-value">
+          {{ cargando() ? '...' : usuariosConPublicaciones() }}
+        </strong>
+        <span class="stat-description">Usuarios con actividad</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon posts-icon">▤</div>
+        <span class="stat-label">Publicaciones</span>
+        <strong class="stat-value">
+          {{ cargando() ? '...' : totalPublicaciones() }}
+        </strong>
+        <span class="stat-description">Publicaciones activas en el período</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon comments-icon">▱</div>
+        <span class="stat-label">Comentarios</span>
+        <strong class="stat-value">
+          {{ cargando() ? '...' : totalComentarios() }}
+        </strong>
+        <span class="stat-description">Comentarios registrados</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon activity-icon">↗</div>
+        <span class="stat-label">Publicaciones comentadas</span>
+        <strong class="stat-value">
+          {{ cargando() ? '...' : publicacionesConComentarios() }}
+        </strong>
+        <span class="stat-description">Publicaciones que recibieron comentarios</span>
+      </article>
+
+    </section>
+
+    <!-- PUBLICACIONES POR USUARIO -->
+    <section class="data-section">
+      <div class="section-heading">
+        <div>
+          <h2>Publicaciones por usuario</h2>
+          <p>Cantidad de publicaciones activas de cada usuario.</p>
+        </div>
+      </div>
+
+      @if (cargando()) {
+        <p class="loading-message">Cargando publicaciones...</p>
+      } @else if (publicacionesUsuarios().length === 0) {
+        <p class="empty-message">No hay publicaciones para este período.</p>
+      } @else {
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Nombre de usuario</th>
+                <th>Publicaciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (usuario of publicacionesUsuarios(); track usuario.usuarioId) {
+                <tr>
+                  <td>{{ usuario.nombre }} {{ usuario.apellido }}</td>
+                  <td>&#64;{{ usuario.nombreUsuario }}</td>
+                  <td>
+                    <span class="quantity-badge">
+                      {{ usuario.cantidad }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- COMENTARIOS POR PUBLICACIÓN -->
+    <section class="data-section">
+      <div class="section-heading">
+        <div>
+          <h2>Comentarios por publicación</h2>
+          <p>Comentarios recibidos por cada publicación.</p>
+        </div>
+      </div>
+
+      @if (cargando()) {
+        <p class="loading-message">Cargando comentarios...</p>
+      } @else if (comentariosPublicaciones().length === 0) {
+        <p class="empty-message">Todavía no hay comentarios en este período.</p>
+      } @else {
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Publicación</th>
+                <th>Cantidad de comentarios</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (publicacion of comentariosPublicaciones(); track publicacion.publicacionId) {
+                <tr>
+                  <td>{{ publicacion.titulo }}</td>
+                  <td>
+                    <span class="quantity-badge">
+                      {{ publicacion.cantidad }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <footer class="footer">
+      RedSocial · Panel de administración
+    </footer>
+
+  </main>
+</div>

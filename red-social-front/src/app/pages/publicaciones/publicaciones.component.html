@@ -1,0 +1,83 @@
+
+<app-navbar />
+
+<section class="contenedor">
+
+  <header class="barra">
+    <h2>Publicaciones</h2>
+
+    <label>
+      Ordenar por
+      <select
+        [ngModel]="orden()"
+        (ngModelChange)="cambiarOrden($event)"
+      >
+        <option value="fecha">Más recientes</option>
+        <option value="likes">Más me gusta</option>
+      </select>
+    </label>
+  </header>
+
+  <form class="nueva" (ngSubmit)="publicar()">
+    <h3>Nueva publicación</h3>
+
+    <input
+      type="text"
+      name="titulo"
+      placeholder="Título"
+      [ngModel]="titulo()"
+      (ngModelChange)="titulo.set($event)"
+    />
+
+    <textarea
+      name="descripcion"
+      placeholder="Descripción"
+      [ngModel]="descripcion()"
+      (ngModelChange)="descripcion.set($event)"
+    ></textarea>
+
+    <input
+      type="file"
+      accept="image/*"
+      (change)="onImagen($event)"
+    />
+
+    @if (errorCrear()) {
+      <p class="error">{{ errorCrear() }}</p>
+    }
+
+    <button type="submit" [disabled]="publicando()">
+      {{ publicando() ? 'Publicando...' : 'Publicar' }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @for (publicacion of publicaciones(); track publicacion._id) {
+    <app-publicacion
+      [publicacion]="publicacion"
+      (eliminada)="onEliminada($event)"
+    />
+  } @empty {
+    @if (!cargando() && !error()) {
+      <p class="vacio">Todavía no hay publicaciones.</p>
+    }
+  }
+
+  @if (cargando()) {
+    <p class="estado-carga">Cargando publicaciones...</p>
+  }
+
+  @if (!hayMas() && publicaciones().length > 0) {
+    <p class="fin-publicaciones">
+      Ya viste todas las publicaciones.
+    </p>
+  }
+
+  @if (hayMas()) {
+    <div #sentinela class="sentinela"></div>
+  }
+
+</section>

@@ -1,0 +1,140 @@
+
+:host {
+  display: block;
+}
+
+.contenedor-perfil {
+  max-width: 850px;
+  margin: 2rem auto;
+  padding: 0 1rem 2rem;
+}
+
+.tarjeta-perfil {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+}
+
+.foto-contenedor {
+  flex-shrink: 0;
+}
+
+.foto-perfil,
+.foto-inicial {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+}
+
+.foto-perfil {
+  object-fit: cover;
+  border: 4px solid #eef2ff;
+}
+
+.foto-inicial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.datos-perfil {
+  min-width: 0;
+
+  h1 {
+    margin: 0 0 0.35rem;
+    color: #0f172a;
+    font-size: 1.7rem;
+  }
+}
+
+.nombre-usuario {
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.descripcion {
+  margin: 0.8rem 0 0;
+  color: #475569;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sin-descripcion {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.seccion-publicaciones {
+  margin-top: 2rem;
+}
+
+.titulo-seccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 1.35rem;
+  }
+
+  span {
+    color: #94a3b8;
+    font-size: 0.85rem;
+  }
+}
+
+.estado {
+  padding: 2rem;
+  text-align: center;
+  color: #64748b;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.error {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+@media (max-width: 600px) {
+  .contenedor-perfil {
+    margin-top: 1rem;
+  }
+
+  .tarjeta-perfil {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.5rem 1rem;
+  }
+
+  .foto-perfil,
+  .foto-inicial {
+    width: 90px;
+    height: 90px;
+  }
+
+  .datos-perfil h1 {
+    font-size: 1.4rem;
+  }
+
+  .titulo-seccion {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}

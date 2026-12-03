@@ -1,0 +1,102 @@
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  row-gap: 0.5rem;
+  padding: 12px 28px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-borde);
+  box-shadow: 0 1px 12px rgba(15, 23, 42, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.marca {
+  font-weight: 800;
+  font-size: 1.25rem;
+  background: linear-gradient(90deg, var(--color-primario), var(--color-acento));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primario);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+nav {
+  display: flex;
+  gap: 6px;
+
+  a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--color-texto-suave);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover {
+      background: var(--color-primario-suave);
+      color: var(--color-primario);
+    }
+
+    &.activo {
+      background: var(--color-primario);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+  }
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-texto);
+  font-weight: 600;
+  font-size: 0.95rem;
+
+  img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-primario-suave);
+  }
+}
+
+.salir {
+  background: transparent;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: var(--color-texto-suave);
+  font-weight: 600;
+
+  &:hover {
+    border-color: var(--color-peligro);
+    color: var(--color-peligro);
+    background: #fef2f2;
+  }
+}
+
+.inicial {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primario), var(--color-acento));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}

@@ -1,0 +1,70 @@
+
+<app-navbar />
+
+<main class="contenedor-perfil">
+
+  @if (cargando()) {
+    <div class="estado">
+      <p>Cargando perfil...</p>
+    </div>
+  } @else if (error()) {
+    <div class="estado error">
+      {{ error() }}
+    </div>
+  } @else if (usuario(); as u) {
+
+    <section class="tarjeta-perfil">
+
+      <div class="foto-contenedor">
+        @if (imagenPerfil(); as imagen) {
+          <img
+            class="foto-perfil"
+            [src]="imagen"
+            [alt]="'Foto de ' + u.nombreUsuario"
+          />
+        } @else {
+          <div class="foto-inicial">
+            {{ u.nombreUsuario.charAt(0).toUpperCase() }}
+          </div>
+        }
+      </div>
+
+      <div class="datos-perfil">
+        <h1>{{ u.nombre }} {{ u.apellido }}</h1>
+
+        <span class="nombre-usuario">
+          @{{ u.nombreUsuario }}
+        </span>
+
+        @if (u.descripcion) {
+          <p class="descripcion">{{ u.descripcion }}</p>
+        } @else {
+          <p class="descripcion sin-descripcion">
+            Este usuario todavía no agregó una descripción.
+          </p>
+        }
+      </div>
+
+    </section>
+
+    <section class="seccion-publicaciones">
+      <div class="titulo-seccion">
+        <h2>Publicaciones</h2>
+        <span>Últimas 3 publicaciones</span>
+      </div>
+
+      @for (publicacion of publicaciones(); track publicacion._id) {
+        <app-publicacion
+          [publicacion]="publicacion"
+          (eliminada)="onEliminada($event)"
+        />
+      } @empty {
+        <div class="estado">
+          <p>Este usuario todavía no tiene publicaciones.</p>
+        </div>
+      }
+    </section>
+
+  }
+
+</main>
