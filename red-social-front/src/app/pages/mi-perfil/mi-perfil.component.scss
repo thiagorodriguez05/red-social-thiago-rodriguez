@@ -1,23 +1,298 @@
+:host {
+  display: block;
+  min-height: 100%;
+  background: linear-gradient(180deg, #e0e7ff 0, #f5f7fb 340px);
+}
+
+.contenedor {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ---------- Cabecera: foto, nombre y perfil centrados ---------- */
+
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding-top: 1rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1e1b4b;
+  }
+
+  .usuario {
+    margin: 0;
+    color: #6b7280;
+  }
+}
+
 .avatar-wrapper {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.foto,
+.inicial-grande {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.25);
+}
+
+.inicial-grande {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.perfil {
   display: inline-block;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #e0e7ff;
+  color: #3730a3;
+
+  &.admin {
+    background: #fef3c7;
+    color: #92400e;
+  }
 }
 
 .cambiar-foto {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.25rem 0.6rem;
-  font-size: 0.75rem;
+  padding: 0.4rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid #4f46e5;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
+  background: #fff;
+  color: #4f46e5;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #eef2ff;
+  }
 
   &.ocupado {
     opacity: 0.6;
     cursor: wait;
   }
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #dc2626;
+}
+
+/* ---------- Tarjetas ---------- */
+
+.tarjeta {
+  background: #fff;
+  border: 1px solid #eef0f6;
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  text-align: center;
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e1b4b;
+  }
+}
+
+/* ---------- Datos personales centrados ---------- */
+
+.tarjeta dl {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin: 0;
+}
+
+.tarjeta dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+}
+
+.tarjeta dd {
+  margin: 0.2rem 0 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Nombre de usuario ---------- */
+
+.encabezado-bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+
+  h2 {
+    margin-bottom: 0.25rem;
+  }
+}
+
+.ayuda {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.nombre-actual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e1b4b;
+}
+
+.arroba {
+  color: #6b7280;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.campo {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:focus-within {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 1rem;
+    color: #111827;
+  }
+}
+
+.prefijo {
+  margin-right: 0.25rem;
+  color: #6b7280;
+}
+
+.pie-campo {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 320px;
+  font-size: 0.8rem;
+  color: #6b7280;
+
+  .invalido {
+    color: #dc2626;
+  }
+}
+
+.acciones {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.btn-primario,
+.btn-secundario {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primario {
+  border: none;
+  background: #4f46e5;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #4338ca;
+  }
+}
+
+.btn-secundario {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+
+  &:hover {
+    background: #f3f4f6;
+  }
+}
+
+/* ---------- Publicaciones ---------- */
+
+.titulo-seccion {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e1b4b;
+  text-align: center;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vacio {
+  margin: 0;
+  color: #6b7280;
 }
