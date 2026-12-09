@@ -1,4 +1,3 @@
-
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
@@ -52,17 +51,28 @@ export class AuthService {
       );
   }
 
-  actualizarNombreUsuario(nombreUsuario: string): Observable<Usuario> {
+  // Actualiza el nombre de usuario y/o la foto. Cualquiera de los dos puede ir vacío.
+  actualizarNombreUsuario(
+    nombreUsuario: string | null,
+    imagen: File | null = null,
+  ): Observable<Usuario> {
+    const datos = new FormData();
+
+    if (nombreUsuario) {
+      datos.append('nombreUsuario', nombreUsuario);
+    }
+
+    if (imagen) {
+      datos.append('imagenPerfil', imagen);
+    }
+
+    // No se pone Content-Type: el navegador lo agrega con el boundary del multipart.
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.getToken() ?? ''}`,
     });
 
     return this.http
-      .patch<Usuario>(
-        `${API_URL}/auth/perfil`,
-        { nombreUsuario },
-        { headers }
-      )
+      .patch<Usuario>(`${API_URL}/auth/perfil`, datos, { headers })
       .pipe(
         tap((usuario) => this.actualizarUsuarioLocal(usuario))
       );
