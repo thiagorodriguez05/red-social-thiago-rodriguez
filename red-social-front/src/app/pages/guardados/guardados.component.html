@@ -1,0 +1,34 @@
+<app-navbar />
+
+<section class="contenedor">
+
+  <header class="barra">
+    <h2>Guardados</h2>
+  </header>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @for (publicacion of publicaciones(); track publicacion._id) {
+    <app-publicacion
+      [publicacion]="publicacion"
+      (eliminada)="onEliminada($event)"
+    />
+  } @empty {
+    @if (!cargando() && !error()) {
+      <p class="vacio">Todavía no guardaste publicaciones.</p>
+    }
+  }
+
+  @if (cargando()) {
+    <p class="estado">Cargando...</p>
+  }
+
+  @if (hayMas() && !cargando() && publicaciones().length > 0) {
+    <button type="button" class="btn-mas" (click)="cargar()">
+      Cargar más
+    </button>
+  }
+
+</section>

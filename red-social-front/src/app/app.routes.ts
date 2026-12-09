@@ -28,6 +28,20 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'guardados',
+    loadComponent: () =>
+      import('./pages/guardados/guardados.component')
+        .then(m => m.GuardadosComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'compartidos',
+    loadComponent: () =>
+      import('./pages/compartidos/compartidos.component')
+        .then(m => m.CompartidosComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'mi-perfil',
     component: MiPerfilComponent,
     canActivate: [authGuard]

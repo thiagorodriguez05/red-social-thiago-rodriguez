@@ -1,0 +1,46 @@
+<app-navbar />
+
+<section class="contenedor">
+
+  <header class="barra">
+    <h2>Compartidos conmigo</h2>
+  </header>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @for (publicacion of publicaciones(); track publicacion._id) {
+    <div class="bloque">
+      @if (publicacion.compartidoPor?.length) {
+        <p class="compartida-por">
+          ↗ Compartido por
+          @for (c of publicacion.compartidoPor; track $index; let ultimo = $last) {
+            <strong>{{ c.usuario.nombreUsuario }}</strong>
+            {{ c.fecha | tiempoRelativo }}{{ ultimo ? '' : ', ' }}
+          }
+        </p>
+      }
+
+      <app-publicacion
+        [publicacion]="publicacion"
+        (eliminada)="onEliminada($event)"
+      />
+    </div>
+  } @empty {
+    @if (!cargando() && !error()) {
+      <p class="vacio">Todavía no te compartieron publicaciones.</p>
+    }
+  }
+
+  @if (cargando()) {
+    <p class="estado">Cargando...</p>
+  }
+
+  @if (hayMas() && !cargando() && publicaciones().length > 0) {
+    <button type="button" class="btn-mas" (click)="cargar()">
+      Cargar más
+    </button>
+  }
+
+</section>

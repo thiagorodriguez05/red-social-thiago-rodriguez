@@ -30,6 +30,11 @@ export class ComentariosComponent {
   enviando = signal(false);
   comentarioAEliminar = signal<string | null>(null);
 
+  // Edición
+  editandoId = signal<string | null>(null);
+  textoEdicion = signal('');
+  guardandoEdicion = signal(false);
+
   hayMas = computed(() => this.items().length < this.total());
 
   alternar(): void {
@@ -87,6 +92,51 @@ export class ComentariosComponent {
     });
   }
 
+  iniciarEdicion(comentario: Comentario): void {
+    this.editandoId.set(comentario._id);
+    this.textoEdicion.set(comentario.texto);
+    this.error.set(null);
+  }
+
+  cancelarEdicion(): void {
+    this.editandoId.set(null);
+    this.textoEdicion.set('');
+  }
+
+  guardarEdicion(comentario: Comentario): void {
+    const texto = this.textoEdicion().trim();
+    if (!texto || this.guardandoEdicion()) return;
+
+    // Si no cambió el texto, no hace falta llamar al servidor.
+    if (texto === comentario.texto) {
+      this.cancelarEdicion();
+      return;
+    }
+
+    this.guardandoEdicion.set(true);
+    this.error.set(null);
+
+    this.servicio.editarComentario(comentario._id, texto).subscribe({
+      next: (res) => {
+        // Actualiza solo ese comentario, sin volver a cargar la lista.
+        this.items.update((lista) =>
+          lista.map((c) =>
+            c._id === comentario._id
+              ? { ...c, texto: res.texto, editado: true }
+              : c,
+          ),
+        );
+
+        this.guardandoEdicion.set(false);
+        this.cancelarEdicion();
+      },
+      error: () => {
+        this.error.set('No se pudo editar el comentario.');
+        this.guardandoEdicion.set(false);
+      },
+    });
+  }
+
   eliminar(): void {
     const id = this.comentarioAEliminar();
     if (!id) return;
@@ -98,6 +148,13 @@ export class ComentariosComponent {
     });
   }
 
+  // Solo el autor puede editar el texto.
+  puedeEditar(comentario: Comentario): boolean {
+    const u = this.auth.usuario();
+    return !!u && u._id === comentario.autor._id;
+  }
+
+  // El autor o un administrador pueden eliminar.
   puedeEliminar(comentario: Comentario): boolean {
     const u = this.auth.usuario();
     return !!u && (u.perfil === 'administrador' || u._id === comentario.autor._id);

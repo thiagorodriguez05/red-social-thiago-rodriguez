@@ -1,4 +1,3 @@
-
 <article class="publicacion">
   <header class="cabecera-pub">
     <div class="autor">
@@ -48,8 +47,22 @@
   <h3>{{ publicacion().titulo }}</h3>
 
   <p class="descripcion">
-    {{ publicacion().descripcion | truncarTexto:150 }}
+    @if (descripcionExpandida() || !necesitaExpandir()) {
+      {{ publicacion().descripcion }}
+    } @else {
+      {{ publicacion().descripcion | truncarTexto:limiteDescripcion }}
+    }
   </p>
+
+  @if (necesitaExpandir()) {
+    <button
+      type="button"
+      class="btn-texto"
+      (click)="alternarDescripcion()"
+    >
+      {{ descripcionExpandida() ? 'Ver menos' : 'Ver completo' }}
+    </button>
+  }
 
   @if (imagenUrl(); as url) {
     <img [src]="url" [alt]="publicacion().titulo" class="imagen" />
@@ -65,10 +78,83 @@
     >
       {{ meGusta() ? '♥' : '♡' }} {{ likes() }}
     </button>
+
+    <button
+      type="button"
+      class="btn-accion"
+      [class.activo]="guardada()"
+      [disabled]="ocupadoGuardar()"
+      (click)="alternarGuardado()"
+    >
+      {{ guardada() ? '🔖 Guardada' : '🔖 Guardar' }} ({{ guardadosCount() }})
+    </button>
+
+    <button
+      type="button"
+      class="btn-accion"
+      (click)="abrirCompartir()"
+    >
+      ↗ Compartir ({{ compartidosCount() }})
+    </button>
   </footer>
 
   <app-comentarios [publicacionId]="publicacion()._id" />
 </article>
+
+@if (compartiendo()) {
+  <div class="overlay" (click)="cerrarCompartir()">
+    <div
+      class="dialogo"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+      <h4>Compartir publicación</h4>
+
+      @if (cargandoUsuarios()) {
+        <p class="estado">Cargando usuarios...</p>
+      } @else if (errorUsuarios()) {
+        <p class="error-texto">{{ errorUsuarios() }}</p>
+      } @else if (usuariosDisponibles().length === 0) {
+        <p class="estado">No hay usuarios disponibles para compartir.</p>
+      } @else {
+        <select
+          [ngModel]="destinoId()"
+          (ngModelChange)="destinoId.set($event)"
+        >
+          <option value="" disabled>Elegí un usuario</option>
+          @for (u of usuariosDisponibles(); track u._id) {
+            <option [value]="u._id">{{ u.nombreUsuario }}</option>
+          }
+        </select>
+      }
+
+      @if (errorCompartir()) {
+        <p class="error-texto">{{ errorCompartir() }}</p>
+      }
+
+      <div class="acciones">
+        <button
+          type="button"
+          class="btn-sec"
+          [disabled]="ocupadoCompartir()"
+          (click)="cerrarCompartir()"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-pri"
+          [disabled]="!destinoId() || ocupadoCompartir()"
+          (click)="compartir()"
+        >
+          {{ ocupadoCompartir() ? 'Compartiendo...' : 'Compartir' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
 
 @if (confirmarEliminar()) {
   <app-modal

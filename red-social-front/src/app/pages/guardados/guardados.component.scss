@@ -1,0 +1,56 @@
+.contenedor {
+  max-width: 720px;
+  margin: 32px auto;
+  padding: 0 20px;
+}
+
+.barra h2 {
+  color: #1e293b;
+  margin: 0 0 1rem;
+}
+
+.error {
+  color: #dc2626;
+  background: #fef2f2;
+  border-radius: 8px;
+  padding: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.vacio {
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  color: #64748b;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.estado {
+  text-align: center;
+  padding: 1rem;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.btn-mas {
+  display: block;
+  margin: 1rem auto;
+  background: #4f46e5;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1.2rem;
+  cursor: pointer;
+
+  &:hover {
+    background: #4338ca;
+  }
+}
+
+@media (max-width: 600px) {
+  .contenedor {
+    margin: 20px auto;
+    padding: 0 12px;
+  }
+}

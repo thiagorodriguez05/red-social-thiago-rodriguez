@@ -27,13 +27,50 @@
         <div class="cabecera">
           <strong>{{ comentario.autor.nombreUsuario }}</strong>
           <small>{{ comentario.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
-          @if (puedeEliminar(comentario)) {
-            <button type="button" class="eliminar" (click)="comentarioAEliminar.set(comentario._id)">
-              Eliminar
-            </button>
+
+          @if (comentario.editado) {
+            <small class="editado">(editado)</small>
           }
+
+          <div class="acciones-com">
+            @if (puedeEditar(comentario) && editandoId() !== comentario._id) {
+              <button type="button" class="editar" (click)="iniciarEdicion(comentario)">
+                Editar
+              </button>
+            }
+
+            @if (puedeEliminar(comentario)) {
+              <button type="button" class="eliminar" (click)="comentarioAEliminar.set(comentario._id)">
+                Eliminar
+              </button>
+            }
+          </div>
         </div>
-        <p>{{ comentario.texto }}</p>
+
+        @if (editandoId() === comentario._id) {
+          <form class="editar-form" (ngSubmit)="guardarEdicion(comentario)">
+            <input
+              name="edicion"
+              maxlength="500"
+              [ngModel]="textoEdicion()"
+              (ngModelChange)="textoEdicion.set($event)"
+            />
+
+            <div class="botones-edicion">
+              <button type="button" class="sec" (click)="cancelarEdicion()">
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                [disabled]="guardandoEdicion() || !textoEdicion().trim()"
+              >
+                {{ guardandoEdicion() ? 'Guardando...' : 'Guardar' }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p>{{ comentario.texto }}</p>
+        }
       </div>
     } @empty {
       @if (!cargando()) {

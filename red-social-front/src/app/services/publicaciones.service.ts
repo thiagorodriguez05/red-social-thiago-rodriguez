@@ -1,9 +1,16 @@
-
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
+
+export interface UsuarioRef {
+  _id: string;
+  nombre: string;
+  apellido: string;
+  nombreUsuario: string;
+  imagenPerfil: string;
+}
 
 export interface Publicacion {
   _id: string;
@@ -13,13 +20,12 @@ export interface Publicacion {
   createdAt: string;
   likesCount: number;
   meGusta: boolean;
-  autor: {
-    _id: string;
-    nombre: string;
-    apellido: string;
-    nombreUsuario: string;
-    imagenPerfil: string;
-  };
+  guardado?: boolean;
+  guardadosCount?: number;
+  compartidosCount?: number;
+  // Solo viene en el listado de compartidos
+  compartidoPor?: { usuario: UsuarioRef; fecha: string }[];
+  autor: UsuarioRef;
 }
 
 export interface PublicacionAdmin {
@@ -28,13 +34,7 @@ export interface PublicacionAdmin {
   descripcion: string;
   imagen: string;
   createdAt: string;
-  autor: {
-    _id: string;
-    nombre: string;
-    apellido: string;
-    nombreUsuario: string;
-    imagenPerfil: string;
-  };
+  autor: UsuarioRef;
 }
 
 export interface ListaPublicaciones {
@@ -48,13 +48,8 @@ export interface Comentario {
   _id: string;
   texto: string;
   createdAt: string;
-  autor: {
-    _id: string;
-    nombre: string;
-    apellido: string;
-    nombreUsuario: string;
-    imagenPerfil: string;
-  };
+  editado?: boolean;
+  autor: UsuarioRef;
 }
 
 export interface ListaComentarios {
@@ -70,7 +65,7 @@ export interface MeGustaPorDia {
   cantidad: number;
 }
 
-export type OrdenPublicaciones = 'fecha' | 'likes';
+export type OrdenPublicaciones = 'fecha' | 'likes' | 'guardados' | 'compartidos';
 
 const API_URL = environment.apiUrl;
 
@@ -96,10 +91,7 @@ export class PublicacionesService {
 
     return this.http.get<ListaPublicaciones>(
       `${API_URL}/publicaciones`,
-      {
-        params,
-        headers: this.headers(),
-      },
+      { params, headers: this.headers() },
     );
   }
 
@@ -107,9 +99,7 @@ export class PublicacionesService {
   listarPorUsuario(usuarioId: string): Observable<PublicacionAdmin[]> {
     return this.http.get<PublicacionAdmin[]>(
       `${API_URL}/publicaciones/usuario/${usuarioId}`,
-      {
-        headers: this.headers(),
-      },
+      { headers: this.headers() },
     );
   }
 
@@ -117,9 +107,7 @@ export class PublicacionesService {
   obtenerMeGustaPorDia(): Observable<MeGustaPorDia[]> {
     return this.http.get<MeGustaPorDia[]>(
       `${API_URL}/publicaciones/estadisticas/me-gusta-por-dia`,
-      {
-        headers: this.headers(),
-      },
+      { headers: this.headers() },
     );
   }
 
@@ -127,9 +115,7 @@ export class PublicacionesService {
     return this.http.post<Publicacion>(
       `${API_URL}/publicaciones`,
       datos,
-      {
-        headers: this.headers(),
-      },
+      { headers: this.headers() },
     );
   }
 
@@ -151,9 +137,7 @@ export class PublicacionesService {
   eliminar(id: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(
       `${API_URL}/publicaciones/${id}`,
-      {
-        headers: this.headers(),
-      },
+      { headers: this.headers() },
     );
   }
 
@@ -168,32 +152,83 @@ export class PublicacionesService {
 
     return this.http.get<ListaComentarios>(
       `${API_URL}/publicaciones/${publicacionId}/comentarios`,
-      {
-        params,
-        headers: this.headers(),
-      },
+      { params, headers: this.headers() },
     );
   }
 
-  crearComentario(
-    publicacionId: string,
-    texto: string,
-  ): Observable<Comentario> {
+  crearComentario(publicacionId: string, texto: string): Observable<Comentario> {
     return this.http.post<Comentario>(
       `${API_URL}/publicaciones/${publicacionId}/comentarios`,
       { texto },
-      {
-        headers: this.headers(),
-      },
+      { headers: this.headers() },
+    );
+  }
+
+  // Editar el texto de un comentario (solo el autor)
+  editarComentario(id: string, texto: string): Observable<Comentario> {
+    return this.http.patch<Comentario>(
+      `${API_URL}/comentarios/${id}`,
+      { texto },
+      { headers: this.headers() },
     );
   }
 
   eliminarComentario(id: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(
       `${API_URL}/comentarios/${id}`,
-      {
-        headers: this.headers(),
-      },
+      { headers: this.headers() },
+    );
+  }
+
+  // ===== Sprint #6: guardados =====
+
+  guardar(id: string): Observable<{ guardado: boolean; guardadosCount: number }> {
+    return this.http.post<{ guardado: boolean; guardadosCount: number }>(
+      `${API_URL}/publicaciones/${id}/guardar`,
+      {},
+      { headers: this.headers() },
+    );
+  }
+
+  quitarGuardado(id: string): Observable<{ guardado: boolean; guardadosCount: number }> {
+    return this.http.delete<{ guardado: boolean; guardadosCount: number }>(
+      `${API_URL}/publicaciones/${id}/guardar`,
+      { headers: this.headers() },
+    );
+  }
+
+  listarGuardados(offset = 0, limit = 5): Observable<ListaPublicaciones> {
+    const params = new HttpParams()
+      .set('offset', offset)
+      .set('limit', limit);
+
+    return this.http.get<ListaPublicaciones>(
+      `${API_URL}/publicaciones/guardados`,
+      { params, headers: this.headers() },
+    );
+  }
+
+  // ===== Sprint #6: compartidos =====
+
+  compartir(
+    id: string,
+    destinatarioId: string,
+  ): Observable<{ message: string; compartidosCount: number }> {
+    return this.http.post<{ message: string; compartidosCount: number }>(
+      `${API_URL}/publicaciones/${id}/compartir`,
+      { destinatarioId },
+      { headers: this.headers() },
+    );
+  }
+
+  listarCompartidos(offset = 0, limit = 5): Observable<ListaPublicaciones> {
+    const params = new HttpParams()
+      .set('offset', offset)
+      .set('limit', limit);
+
+    return this.http.get<ListaPublicaciones>(
+      `${API_URL}/publicaciones/compartidos`,
+      { params, headers: this.headers() },
     );
   }
 

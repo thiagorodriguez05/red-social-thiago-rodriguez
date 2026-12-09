@@ -1,4 +1,3 @@
-
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -35,6 +34,15 @@ export interface VisitasPorUsuario {
   cantidadVisitas: number;
 }
 
+// Datos mínimos de un usuario para el selector de compartir
+export interface UsuarioSimple {
+  _id: string;
+  nombre: string;
+  apellido: string;
+  nombreUsuario: string;
+  imagenPerfil: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -52,6 +60,14 @@ export class UsersService {
   listar(): Observable<UsuarioAdmin[]> {
     return this.http.get<UsuarioAdmin[]>(
       API_URL,
+      { headers: this.obtenerHeaders() }
+    );
+  }
+
+  // Lista mínima de usuarios activos para compartir (usuarios comunes)
+  listarParaCompartir(): Observable<UsuarioSimple[]> {
+    return this.http.get<UsuarioSimple[]>(
+      `${API_URL}/para-compartir`,
       { headers: this.obtenerHeaders() }
     );
   }
