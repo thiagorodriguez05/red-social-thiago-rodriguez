@@ -1,4 +1,3 @@
-
 import {
   BadRequestException,
   ConflictException,
@@ -32,6 +31,18 @@ export class UsersService {
       .find()
       .select('-password -__v')
       .sort({ _id: -1 })
+      .lean();
+  }
+
+  // LISTA MÍNIMA PARA COMPARTIR (usuarios activos, sin el usuario actual)
+  listarParaCompartir(usuarioId: string) {
+    return this.userModel
+      .find({
+        activo: true,
+        _id: { $ne: new Types.ObjectId(usuarioId) },
+      })
+      .select('_id nombre apellido nombreUsuario imagenPerfil')
+      .sort({ nombreUsuario: 1 })
       .lean();
   }
 

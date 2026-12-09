@@ -6,6 +6,7 @@ import { Model, Types } from 'mongoose';
 import { Comentario, ComentarioDocument } from './schemas/comentario.schema';
 import { Post, PostDocument } from './schemas/post.schema';
 import { CrearComentarioDto } from './dto/crear-comentario.dto';
+import { EditarComentarioDto } from './dto/editar-comentario.dto';
 import { TokenPayload } from '../auth/token-payload.interface';
 
 const POPULAR_AUTOR = 'nombre apellido nombreUsuario imagenPerfil';
@@ -46,6 +47,24 @@ export class ComentariosService {
     ]);
 
     return { total, offset, limit, items };
+  }
+
+  // EDITAR COMENTARIO (solo el autor)
+  async editar(id: string, usuario: TokenPayload, dto: EditarComentarioDto) {
+    if (!Types.ObjectId.isValid(id)) throw new NotFoundException('Comentario no encontrado');
+
+    const comentario = await this.comentarioModel.findOne({ _id: id, activo: true });
+    if (!comentario) throw new NotFoundException('Comentario no encontrado');
+
+    if (comentario.autor.toString() !== usuario.sub) {
+      throw new ForbiddenException('Solo el autor puede editar el comentario');
+    }
+
+    comentario.texto = dto.texto.trim();
+    comentario.editado = true;
+    await comentario.save();
+
+    return comentario.populate('autor', POPULAR_AUTOR);
   }
 
   async eliminar(id: string, usuario: TokenPayload) {

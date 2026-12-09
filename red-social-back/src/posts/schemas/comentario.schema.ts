@@ -14,6 +14,10 @@ export class Comentario {
 
   @Prop({ default: true })
   activo: boolean;
+
+    @Prop({ default: false })
+  editado: boolean;
+
 }
 
 export type ComentarioDocument = HydratedDocument<Comentario>;
