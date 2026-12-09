@@ -1,4 +1,3 @@
-
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
@@ -13,6 +12,7 @@ import {
 
 import { JwtService } from '@nestjs/jwt';
 import { unlink } from 'fs/promises';
+import { basename, join } from 'path';
 
 import { User, UserDocument } from '../users/schemas/user.schema';
 import { RegisterDto } from './dto/register.dto';
@@ -112,27 +112,72 @@ export class AuthService {
     };
   }
 
-  // ACTUALIZAR PERFIL
+  // ACTUALIZAR PERFIL (nombre de usuario y/o foto)
 
-  async actualizarPerfil(id: string, dto: ActualizarPerfilDto) {
-    const enUso = await this.userModel.exists({
-      nombreUsuario: dto.nombreUsuario,
-      _id: { $ne: id },
-    });
+  async actualizarPerfil(
+    id: string,
+    dto: ActualizarPerfilDto,
+    file?: Express.Multer.File,
+  ) {
+    const actual = await this.userModel
+      .findById(id)
+      .select('nombreUsuario imagenPerfil')
+      .lean();
 
-    if (enUso) {
-      throw new ConflictException(
-        'El nombre de usuario ya está en uso',
-      );
+    if (!actual) {
+      await this.borrarArchivo(file);
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const cambios: Record<string, string> = {};
+
+    // Solo se valida el nombre si realmente cambió.
+    if (dto.nombreUsuario && dto.nombreUsuario !== actual.nombreUsuario) {
+      const enUso = await this.userModel.exists({
+        nombreUsuario: dto.nombreUsuario,
+        _id: { $ne: id },
+      });
+
+      if (enUso) {
+        await this.borrarArchivo(file);
+
+        throw new ConflictException(
+          'El nombre de usuario ya está en uso',
+        );
+      }
+
+      cambios.nombreUsuario = dto.nombreUsuario;
+    }
+
+    if (file) {
+      cambios.imagenPerfil = `/uploads/${file.filename}`;
+    }
+
+    if (Object.keys(cambios).length > 0) {
+      try {
+        await this.userModel.updateOne({ _id: id }, cambios);
+      } catch (error: any) {
+        await this.borrarArchivo(file);
+
+        // Si dos peticiones eligen el mismo nombre a la vez, el índice único lo rechaza.
+        if (error?.code === 11000) {
+          throw new ConflictException(
+            'El nombre de usuario ya está en uso',
+          );
+        }
+
+        throw error;
+      }
+    }
+
+    // La foto anterior se borra solo cuando se reemplazó por una nueva.
+    if (file && actual.imagenPerfil) {
+      await this.borrarFotoAnterior(actual.imagenPerfil);
     }
 
     const usuario = await this.userModel
-      .findByIdAndUpdate(
-        id,
-        { nombreUsuario: dto.nombreUsuario },
-        { new: true },
-      )
-      .select('-password')
+      .findById(id)
+      .select('-password -__v')
       .lean();
 
     if (!usuario) {
@@ -149,11 +194,21 @@ export class AuthService {
     return rest;
   }
 
-  // ELIMINAR ARCHIVO SI FALLA EL REGISTRO
+  // ELIMINAR ARCHIVO SI FALLA UNA OPERACIÓN
 
   private async borrarArchivo(file?: Express.Multer.File) {
     if (!file) return;
 
     await unlink(file.path).catch(() => undefined);
+  }
+
+  // ELIMINAR LA FOTO ANTERIOR DEL DISCO (solo rutas de /uploads)
+
+  private async borrarFotoAnterior(ruta: string) {
+    if (!ruta.startsWith('/uploads/')) return;
+
+    const archivo = join(process.cwd(), 'uploads', basename(ruta));
+
+    await unlink(archivo).catch(() => undefined);
   }
 }

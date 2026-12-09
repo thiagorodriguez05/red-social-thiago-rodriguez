@@ -28,9 +28,15 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  // Acepta JSON (solo nombre) o multipart/form-data (nombre y/o foto)
   @Patch('perfil')
   @UseGuards(JwtAuthGuard)
-  actualizarPerfil(@UsuarioActual() usuario: TokenPayload, @Body() dto: ActualizarPerfilDto) {
-    return this.authService.actualizarPerfil(usuario.sub, dto);
+  @UseInterceptors(FileInterceptor('imagenPerfil', imageStorage))
+  actualizarPerfil(
+    @UsuarioActual() usuario: TokenPayload,
+    @Body() dto: ActualizarPerfilDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return this.authService.actualizarPerfil(usuario.sub, dto, file);
   }
 }
