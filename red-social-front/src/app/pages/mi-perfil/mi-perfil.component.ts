@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -33,6 +32,9 @@ export class MiPerfilComponent implements OnInit {
   nuevoNombre = signal('');
   guardandoNombre = signal(false);
   errorNombre = signal<string | null>(null);
+
+  subiendoFoto = signal(false);
+  errorFoto = signal<string | null>(null);
 
   // Misma regla que el DTO del back: 3 a 20 letras, números, _ o .
   nombreValido = computed(() =>
@@ -88,6 +90,41 @@ export class MiPerfilComponent implements OnInit {
         };
         this.errorNombre.set(
           mensajes[err.status] ?? 'Error del servidor. Revisá la terminal del back.'
+        );
+      },
+    });
+  }
+
+  onArchivoSeleccionado(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = ''; // permite volver a elegir el mismo archivo
+    if (!archivo) return;
+
+    const tiposPermitidos = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!tiposPermitidos.includes(archivo.type)) {
+      this.errorFoto.set('Solo se permiten imágenes PNG, JPG o WEBP.');
+      return;
+    }
+
+    // Debe coincidir con el límite de multer en el back (aquí, 2 MB)
+    if (archivo.size > 2 * 1024 * 1024) {
+      this.errorFoto.set('La imagen no puede superar 2 MB.');
+      return;
+    }
+
+    this.subiendoFoto.set(true);
+    this.errorFoto.set(null);
+
+    // Solo foto: el nombre de usuario va como null
+    this.auth.actualizarNombreUsuario(null, archivo).subscribe({
+      next: () => this.subiendoFoto.set(false),
+      error: (err: HttpErrorResponse) => {
+        this.subiendoFoto.set(false);
+        this.errorFoto.set(
+          err.status === 413
+            ? 'La imagen es demasiado grande.'
+            : 'No se pudo subir la foto. Intentá de nuevo.'
         );
       },
     });

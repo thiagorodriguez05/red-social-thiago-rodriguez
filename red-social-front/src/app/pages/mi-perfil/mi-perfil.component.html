@@ -3,17 +3,34 @@
 <main class="contenedor">
   @if (usuario(); as u) {
     <section class="cabecera">
-      @if (fotoUrl(); as url) {
-        <img [src]="url" [alt]="'Foto de ' + u.nombreUsuario" class="foto" />
-      } @else {
-        <div class="foto inicial-grande">{{ u.nombreUsuario.charAt(0).toUpperCase() }}</div>
-      }
+      <div class="avatar-wrapper">
+        @if (fotoUrl(); as url) {
+          <img [src]="url" [alt]="'Foto de ' + u.nombreUsuario" class="foto" />
+        } @else {
+          <div class="foto inicial-grande">{{ u.nombreUsuario.charAt(0).toUpperCase() }}</div>
+        }
+
+        <label class="cambiar-foto" [class.ocupado]="subiendoFoto()">
+          {{ subiendoFoto() ? 'Subiendo...' : 'Cambiar foto' }}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+            [disabled]="subiendoFoto()"
+            (change)="onArchivoSeleccionado($event)"
+          />
+        </label>
+      </div>
+
       <div>
         <h1>{{ u.nombre }} {{ u.apellido }}</h1>
         <p class="usuario">&#64;{{ u.nombreUsuario }}</p>
         <span class="perfil" [class.admin]="u.perfil === 'administrador'">
           {{ u.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}
         </span>
+        @if (errorFoto()) {
+          <p class="error">{{ errorFoto() }}</p>
+        }
       </div>
     </section>
 
@@ -86,7 +103,6 @@
         </div>
       }
     </section>
-
 
     <h2 class="titulo-seccion">Mis últimas publicaciones</h2>
 
